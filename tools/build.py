@@ -475,7 +475,11 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
     return f'''<section class="hero{' sm' if small else ''}">{img(I[pid], alt, eager=True)}<div class="wrap">{cr}<h1>{h1}</h1><p class="lead">{lead}</p>{bt}{st}</div></section>'''
 
 
+NO_NUMBER_PAGES = {"/mentions-legales/"}  # pages where the WhatsApp number must not appear as text
+
+
 def page(path, title, desc, body, ld=(), og_img="screen_room"):
+    wa_label = "WhatsApp" if path in NO_NUMBER_PAGES else "WhatsApp " + WA_DISPLAY
     nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{n}</a>' for u, n in NAV)
     fnav = "".join(f'<a href="{u}">{n}</a>' for u, n in NAV)
     flegal = "".join(f'<a href="{u}">{n}</a>' for u, n in LEGAL)
@@ -513,7 +517,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 </main>
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="logo" href="/">{esc(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
-<div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">WhatsApp {WA_DISPLAY}</a></div></div>
+<div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">{wa_label}</a></div></div>
 <div><h4>Le site</h4>{fnav}<a href="/appareils/">Appareils compatibles</a></div>
 <div><h4>Informations légales</h4>{flegal}</div>
 </div>
@@ -1091,8 +1095,8 @@ write("/appareils/", page("/appareils/",
 # ================================================================ LEGAL (owner must complete)
 TODO = '<span style="color:var(--acc2)">[À compléter par le propriétaire]</span>'
 legal = {
-    "/mentions-legales/": ("Mentions légales", f'''<h2>Éditeur du site</h2><p>{B}<br>Raison sociale : {esc(C["publisher_name"]) if C.get("publisher_name") else TODO}<br>Adresse : {esc(C["publisher_address"]) if C.get("publisher_address") else TODO}<br>Contact : WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener">{WA_DISPLAY}</a></p>
-<h2>Hébergement</h2><p>Vercel Inc. — {TODO}</p><h2>Propriété intellectuelle</h2><p>Les textes de ce site appartiennent à {B}. Photos : Unsplash.</p>'''),
+    "/mentions-legales/": ("Mentions légales", f'''<h2>Éditeur du site</h2><p>{B}<br>Raison sociale : {esc(C["publisher_name"]) if C.get("publisher_name") else TODO}<br>Adresse : {esc(C["publisher_address"]) if C.get("publisher_address") else TODO}<br>Contact : <a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a></p>
+<h2>Hébergement</h2><p>Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener">https://vercel.com</a></p><h2>Propriété intellectuelle</h2><p>Les textes de ce site appartiennent à {B}. Photos : Unsplash.</p>'''),
     "/cgv/": ("Conditions générales de vente", f'''<h2>Commande</h2><p>Les commandes se font sur WhatsApp. Les prix affichés sur le site sont ceux de <a href="/tarifs/">la page tarifs</a>.</p>
 <h2>Durée</h2><p>L'abonnement est valable pour la durée choisie. Il n'y a pas de renouvellement automatique.</p>
 <h2>Paiement</h2><p>Paiement unique. Moyens de paiement : {TODO}</p><h2>Autres conditions</h2><p>{TODO}</p>'''),
