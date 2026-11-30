@@ -23,6 +23,10 @@ TODAY = datetime.date.today().isoformat()
 
 
 # ---------------------------------------------------------------- helpers
+def esc(t):
+    return html.escape(str(t), quote=False).replace('"', "&quot;")
+
+
 def money(v):
     return ("%.2f" % v).replace(".", ",") + " " + CUR
 
@@ -72,7 +76,7 @@ WA_HELP = wa("Bonjour, mon IPTV ne fonctionne plus. Mon appareil et mon lecteur 
 def img(pid, alt, cls="", eager=False):
     src = "https://images.unsplash.com/photo-%s?w=1200&q=80" % pid
     return ('<img src="%s" alt="%s" width="1200" height="800"%s%s>'
-            % (src, html.escape(alt), ' class="%s"' % cls if cls else "",
+            % (src, esc(alt), ' class="%s"' % cls if cls else "",
                ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'))
 
 
@@ -341,7 +345,7 @@ def reviews(h2="Avis clients"):
 
 
 def faq(items, title="Questions fréquentes"):
-    q = "".join(f'<details><summary>{html.escape(a)}</summary><div class="ans">{b}</div></details>' for a, b in items)
+    q = "".join(f'<details><summary>{esc(a)}</summary><div class="ans">{b}</div></details>' for a, b in items)
     return f'<section class="sec" id="faq"><div class="wrap"><span class="kicker">FAQ</span><h2>{title}</h2><div class="faq" style="margin-top:22px">{q}</div></div></section>'
 
 
@@ -379,15 +383,15 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(desc)}">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}{path}">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="{html.escape(B)}">
-<meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:site_name" content="{esc(B)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="https://images.unsplash.com/photo-{I[og_img]}?w=1200&q=80">
 <meta name="twitter:card" content="summary_large_image">
@@ -399,21 +403,21 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 {lds}
 </head>
 <body>
-<header class="hd"><div class="wrap"><a class="logo" href="/">{html.escape(B)}<span>.</span></a>
+<header class="hd"><div class="wrap"><a class="logo" href="/">{esc(B)}<span>.</span></a>
 <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
 <nav class="nav" aria-label="Navigation principale">{nav}<a class="btn btn-p" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
 <main>
 {body}
 </main>
 <footer class="ft"><div class="wrap"><div class="cols">
-<div><a class="logo" href="/">{html.escape(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
+<div><a class="logo" href="/">{esc(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">WhatsApp</a></div></div>
 <div><h4>Le site</h4>{fnav}</div>
 <div><h4>Informations légales</h4>{flegal}</div>
 </div>
-<div class="bar"><span>© {datetime.date.today().year} {html.escape(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
+<div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
 </div></footer>
-<a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {html.escape(B)} sur WhatsApp">{WA_SVG}</a>
+<a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {esc(B)} sur WhatsApp">{WA_SVG}</a>
 <script>{JS}</script>
 </body>
 </html>'''
@@ -437,15 +441,15 @@ p1 = plan(TIERS[0], 1)
 home_faq = [
     (f"Qu'est-ce que {B} ?",
      f"{B} est un service France IPTV : vous regardez {CH} chaînes et {VOD} films et séries en streaming, via votre connexion internet, sur votre TV, votre box, votre smartphone ou votre ordinateur."),
-    ("Comment fonctionne l'essai gratuit ?",
-     f"L'essai dure 24&nbsp;h, il est gratuit et ne demande aucune carte bancaire. Écrivez-nous sur WhatsApp en indiquant votre appareil et nous vous envoyons vos accès de test."),
+    ("Comment faire un test IPTV avant de payer ?",
+     f"Demandez l'essai gratuit : ce test IPTV dure 24&nbsp;h et ne demande aucune carte bancaire. Écrivez-nous sur WhatsApp en indiquant votre appareil et nous vous envoyons vos accès de test."),
     ("Y a-t-il un engagement ou un renouvellement automatique ?",
      "Non. Vous payez une fois pour la durée choisie. Il n'y a pas de contrat et l'abonnement ne se renouvelle pas automatiquement."),
     ("Combien coûte un abonnement IPTV premium ?",
      f"L'abonnement {TIERS[0]} commence à {money(min(p['price'] for p in plans(TIERS[0])))} et la formule 12 mois est à {money(p12['price'])}. Tous les prix sont sur la <a href=\"/tarifs/\">page tarifs</a>."),
     ("Quels appareils sont compatibles ?",
      "Smart TV Samsung et LG, box Android, Android TV, Fire TV Stick, iPhone, iPad, smartphones Android, PC et Mac. Le <a href=\"/installation/\">guide d'installation</a> explique chaque appareil."),
-    ("IPTV en Suisse : le service fonctionne-t-il depuis la Suisse ?",
+    ("IPTV Suisse : le service fonctionne-t-il depuis la Suisse ?",
      f"{B} est pensé pour le public français. Si vous êtes en Suisse, demandez l'essai gratuit de 24&nbsp;h sur WhatsApp pour vérifier la qualité depuis votre propre connexion avant de vous abonner."),
     ("Où lire des avis IPTV France sur ce service ?",
      "Les avis de nos clients seront publiés dans la section « Avis » de cette page. Nous n'y publions que des avis réels."),
@@ -463,7 +467,7 @@ home_body = (
 </div></section>'''
     + trust()
     + pricing("Abonnements IPTV pas chers, sans engagement",
-              f"Que vous cherchiez une IPTV abonnement 12 mois ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.")
+              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.")
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Choisir</span><h2>{TIERS[0]} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
@@ -517,7 +521,7 @@ best_faq = [
 ]
 crit = [
     ("Stabilité", "Pas de coupures aux heures de pointe ni pendant les matchs", f"Disponibilité annoncée de {UP}, vérifiable pendant l'essai"),
-    ("Catalogue", "Nombre de chaînes et de films et séries", f"{CH} chaînes, {VOD} films et séries"),
+    ("Catalogue", "Nombre de chaines IPTV et de films et séries", f"{CH} chaînes, {VOD} films et séries"),
     ("Qualité d'image", "HD et 4K selon votre téléviseur", f"Formule {TIERS[-1]} pour la 4K"),
     ("Essai gratuit", "Pouvoir tester avant de payer", "24 h, sans carte bancaire, sur WhatsApp"),
     ("Engagement", "Pas de contrat, pas de renouvellement automatique", "Paiement unique, sans renouvellement automatique"),
@@ -529,18 +533,18 @@ crit_rows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for 
 best_body = (
     hero("auditorium", "Spectateurs assis dans une salle sombre devant un écran, pour comparer les meilleurs IPTV",
          "Meilleur IPTV en France : comment bien choisir en 2026",
-         "Quel est le meilleur IPTV ? Celui qui tient ses promesses chez vous. Voici les critères concrets pour comparer les meilleurs abonnements IPTV et choisir un fournisseur IPTV fiable.",
+         "Quel est le meilleur IPTV ? Celui qui tient ses promesses chez vous, et le meilleur IPTV 2026 ne sera pas forcément celui de l'an dernier. Voici les critères concrets pour comparer les meilleurs abonnements IPTV et choisir un fournisseur IPTV fiable.",
          crumb="Meilleur IPTV France")
     + f'''<section class="sec"><div class="wrap prose">
 <span class="kicker">Comparatif</span>
 <h2>Les critères du meilleur abonnement IPTV</h2>
-<p>Les classements « top IPTV » se ressemblent tous et changent souvent. Plutôt qu'une liste de noms, voici ce qu'il faut vérifier chez n'importe quel fournisseur IPTV en France. Ce sont ces critères qui séparent les meilleures IPTV France des offres décevantes.</p>
+<p>Les classements « top IPTV » se ressemblent tous et changent souvent. Plutôt qu'une liste de noms, voici ce qu'il faut vérifier chez n'importe quel fournisseur IPTV en France, en comparant les offres IPTV fournisseur par fournisseur. Ce sont ces critères qui séparent les meilleures IPTV France des offres décevantes.</p>
 </div><div class="wrap"><div class="tw" style="margin-top:22px"><table><thead><tr><th>Critère</th><th>Ce qu'il faut vérifier</th><th>{B}</th></tr></thead><tbody>{crit_rows}</tbody></table></div></div></section>'''
     + f'''<section class="sec alt"><div class="wrap g2">
 <div class="ph">{img(I["servers"], "Baie de serveurs informatiques, base d'un fournisseur IPTV stable")}</div>
 <div class="prose"><span class="kicker">Stabilité</span><h2>Le premier critère : la stabilité</h2>
 <p>Le meilleur fournisseur IPTV n'est pas celui qui annonce le plus de chaînes, mais celui dont l'image ne se fige pas le soir d'un grand match. Le seul moyen de le savoir : tester aux heures où vous regardez vraiment la télévision.</p>
-<p>C'est pour cela que l'essai gratuit de 24&nbsp;h existe : vous testez le soir, sur votre connexion et votre appareil.</p></div>
+<p>C'est pour cela que l'essai gratuit de 24&nbsp;h existe : vous testez le soir, sur votre connexion et votre appareil. Chercher l'IPTV le meilleur sur le papier ne suffit pas : c'est chez vous qu'il doit faire ses preuves.</p></div>
 </div></section>'''
     + f'''<section class="sec"><div class="wrap prose">
 <span class="kicker">Vigilance</span><h2>Les signaux d'alerte avant de payer</h2>
@@ -549,11 +553,14 @@ best_body = (
 <li>Une offre « à vie » ou un prix anormalement bas, sans contact joignable.</li>
 <li>Un renouvellement automatique caché dans les conditions.</li>
 <li>Aucune réponse quand vous posez une question avant d'acheter.</li>
+<li>Une IPTV abonnement pas cher qui exige un paiement sans aucun essai.</li>
 </ul>
-<p>Les meilleurs IPTV France pour 2026 sont ceux qui passent tous ces tests. Parmi les meilleures offres IPTV, retenez celles qui vous laissent essayer et ne vous engagent pas.</p>
+<h3>Agence IPTV, revendeur ou fournisseur direct ?</h3>
+<p>Que vous passiez par une agence IPTV, un revendeur ou directement par le service, demandez toujours qui vous répondra en cas de panne. Certaines agences IPTV revendent des accès sans assurer de support. Un fournisseur IPTV France sérieux vous donne un contact joignable avant même que vous payiez.</p>
+<p>Les meilleurs IPTV France 2026 sont ceux qui passent tous ces tests, et la meilleure IPTV 2026 pour vous est celle qui reste fluide chez vous. Parmi les meilleures offres IPTV, retenez celles qui vous laissent essayer et ne vous engagent pas.</p>
 </div></section>'''
     + pricing("Notre offre, critère par critère",
-              "Un abonnement IPTV 2026 clair : deux formules, plusieurs durées, aucun engagement.")
+              "Un abonnement IPTV 2026 clair : deux formules, plusieurs durées, aucun engagement. Notre IPTV abonnement premium reste sans contrat, quelle que soit la durée.")
     + trust() + devices("remote_tv", "Personne tenant une télécommande devant un téléviseur") + steps() + trial()
     + reviews() + faq(best_faq)
 )
@@ -564,7 +571,7 @@ write("/meilleur-iptv-france/", page("/meilleur-iptv-france/",
 
 # ================================================================ TARIFS  (seed: abonnement iptv 12 mois)
 tar_faq = [
-    ("Combien coûte un abonnement IPTV 12 mois ?",
+    ("IPTV abonnement 12 mois prix : combien faut-il compter ?",
      f"L'abonnement IPTV 12 mois coûte {money(p12['price'])} en {TIERS[0]} et {money(d12['price'])} en {TIERS[-1]}, en paiement unique, sans renouvellement automatique."),
 ]
 if p1:
@@ -573,7 +580,7 @@ if p1:
 tar_faq += [
     ("Peut-on avoir un abonnement IPTV à vie ?",
      "Nous ne proposons pas d'IPTV abonnement à vie. Notre durée la plus longue est de 12 mois, sans renouvellement automatique : vous restez libre."),
-    ("Peut-on acheter un abonnement IPTV 12 mois sur Amazon ?",
+    ("Abonnement IPTV 12 mois Amazon : peut-on l'acheter sur Amazon ?",
      f"Les abonnements {B} se commandent uniquement sur WhatsApp, depuis les boutons de cette page."),
     ("Abonnement Smart IPTV : faut-il payer l'application en plus ?",
      "Smart IPTV est un lecteur : il ne fournit pas les chaînes. L'abonnement IPTV apporte le contenu, l'application sert à le lire. Certaines applications demandent leur propre activation auprès de leur éditeur ; voir notre <a href=\"/installation/\">guide d'installation</a>."),
@@ -582,7 +589,7 @@ tar_faq += [
     ("IPTV France 4K : quelle formule choisir ?",
      f"Pour la 4K, choisissez la formule {TIERS[-1]} : {', '.join('%s à %s' % (months_label(p['months']), money(p['price'])) for p in plans(TIERS[-1]))}."),
     ("Une IPTV pas chère est-elle fiable ?",
-     "Le prix seul ne dit rien de la qualité. Testez avant d'acheter : notre essai gratuit dure 24&nbsp;h, sans carte bancaire."),
+     "Le prix seul ne dit rien de la qualité. Avant de prendre une IPTV abonnement pas cher, testez-la : notre essai gratuit dure 24&nbsp;h, sans carte bancaire. La meilleure IPTV 2026 est celle qui tient vos tests, pas la moins chère."),
 ]
 per_month_rows = "".join(
     f"<tr><td><b>{p['name']}</b></td><td>{months_label(p['months'])}</td><td><b>{money(p['price'])}</b></td><td>{money(p['price']/p['months'])}</td></tr>"
@@ -593,17 +600,17 @@ tar_body = (
          f"Abonnement IPTV premium dès {money(MIN_PRICE)}, formule 12 mois à {money(p12['price'])}. Paiement unique, sans contrat, sans renouvellement automatique.",
          crumb="Tarifs")
     + pricing("Nos abonnements IPTV premium",
-              "Choisissez votre formule et votre durée. Le bouton ouvre WhatsApp avec un message déjà rempli pour la formule choisie.")
+              "Choisir un abonnement premium IPTV, c'est choisir une formule et une durée. Le bouton ouvre WhatsApp avec un message déjà rempli pour la formule choisie.")
     + multi_table()
     + f'''<section class="sec"><div class="wrap">
 <span class="kicker">Calcul</span><h2>Pourquoi l'abonnement IPTV 12 mois est le moins cher</h2>
 <p class="lead">Un abonnement IPTV 12 mois pas cher, c'est d'abord un prix par mois plus bas. Comparez :</p>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th>Formule</th><th>Durée</th><th>Prix</th><th>Prix par mois</th></tr></thead><tbody>{per_month_rows}</tbody></table></div>
-<p class="mut" style="margin-top:14px">Pour une IPTV avec abonnement court, la formule 1 mois permet de commencer ; pour un abonnement IPTV 12 mois en France au meilleur prix mensuel, la formule 12 mois reste la plus avantageuse.</p>
+<p class="mut" style="margin-top:14px">Pour une IPTV avec abonnement court, la formule 1 mois permet de commencer ; pour un abonnement IPTV 12 mois en France au meilleur prix mensuel, la formule 12 mois reste la plus avantageuse. Notre abonnement IPTV 12 mois France est pensé pour le public français.</p>
 </div></section>'''
     + f'''<section class="sec alt"><div class="wrap g2">
 <div class="prose"><span class="kicker">4K</span><h2>IPTV France 4K : la formule {TIERS[-1]}</h2>
-<p>Vous avez un téléviseur 4K ? La formule {TIERS[-1]} est faite pour profiter de l'image en 4K sur les contenus disponibles dans cette qualité. Pour la 4K, prévoyez une connexion internet suffisante (voir notre <a href="/faq/">FAQ</a>).</p></div>
+<p>Vous avez un téléviseur 4K ? L'IPTV abonnement premium {TIERS[-1]} est faite pour profiter de l'image en 4K sur les contenus disponibles dans cette qualité. Pour la 4K, prévoyez une connexion internet suffisante (voir notre <a href="/faq/">FAQ</a>).</p></div>
 <div class="ph">{img(I["remote_table"], "Télécommande posée devant un téléviseur, pour une IPTV en 4K")}</div>
 </div></section>'''
     + trust() + steps() + devices() + reviews() + faq(tar_faq)
@@ -626,18 +633,18 @@ inst_faq = [
     ("Quelle est la meilleure application IPTV ?",
      "Cela dépend de l'appareil : Smart IPTV ou IBO Player sur Smart TV Samsung et LG, TiviMate ou IPTV Smarters Pro sur box Android et Fire TV Stick, IPTV Smarters Pro sur iPhone et iPad, VLC sur ordinateur."),
     ("Quel est le meilleur lecteur IPTV pour Android ?",
-     "Sur box Android et Android TV, TiviMate est très apprécié pour son guide des programmes ; IPTV Smarters Pro est plus simple à prendre en main. Les deux se trouvent sur Google Play."),
+     "Sur box Android et Android TV, TiviMate est très apprécié pour son guide des programmes ; IPTV Smarters Pro est plus simple à prendre en main. C'est aussi notre réponse à la recherche « meilleur application IPTV Android » ou « meilleur app IPTV Android ». Les deux se trouvent sur Google Play."),
     ("Smart IPTV est-elle gratuite ?",
      "Smart IPTV propose une période d'essai, puis une activation payante directement auprès de son éditeur. Ce paiement concerne l'application, pas le contenu."),
     ("Peut-on télécharger un lecteur IPTV gratuit sur Android ?",
      "Oui, plusieurs lecteurs IPTV ont une version gratuite sur Google Play, comme IPTV Smarters Pro. Téléchargez toujours depuis la boutique officielle de votre appareil."),
-    ("Un boîtier IPTV sans abonnement permet-il de regarder les chaînes ?",
+    ("Un boitier IPTV sans abonnement permet-il de regarder les chaînes ?",
      "Non. Un boîtier ou une application ne sont que des lecteurs. Sans abonnement IPTV, il n'y a rien à lire."),
     ("Quel est le meilleur boîtier IPTV ?",
      "Choisissez une box Android TV récente, compatible 4K si votre téléviseur l'est, avec un port Ethernet pour une connexion stable. Une clé Fire TV Stick est une alternative compacte."),
     ("Qu'est-ce qu'un code IPTV ?",
      "C'est l'ensemble de vos accès : identifiant, mot de passe et adresse du serveur, ou un lien M3U. Vous les recevez sur WhatsApp après la commande ou pour l'essai gratuit."),
-    ("Abonnement IPTV Smarters Pro : faut-il un abonnement dans l'application ?",
+    ("IPTV Smarters Pro abonnement : faut-il payer dans l'application ?",
      "IPTV Smarters Pro est un lecteur : vous y entrez simplement les identifiants de votre abonnement IPTV."),
 ]
 apps_rows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in [
@@ -665,14 +672,20 @@ inst_body = (
 </div></section>'''
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Applications</span><h2>Les meilleurs lecteurs IPTV par appareil</h2>
-<p class="lead">Un lecteur IPTV (ou lecteur pour IPTV) est l'application qui affiche vos chaînes. Voici les meilleures applications IPTV selon votre appareil :</p>
+<p class="lead">Un lecteur IPTV (ou lecteur pour IPTV) est l'application qui affiche vos chaînes. Vous cherchez la « meilleur application IPTV », la « meilleur appli IPTV » ou les « meilleurs lecteur IPTV » ? La réponse dépend de votre appareil :</p>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th>Appareil</th><th>Applications conseillées</th><th>Où la trouver</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
+<p class="mut" style="margin-top:14px">D'autres noms circulent, comme Pi Player IPTV ou TVNado : quel que soit le lecteur, installez-le uniquement depuis la boutique officielle de votre appareil.</p>
 <p class="note">Le lecteur et le contenu sont deux choses différentes : l'application lit, l'abonnement fournit les chaînes. Un boîtier IPTV sans abonnement ne donne accès à aucune chaîne.</p>
+<p class="mut" style="margin-top:14px">Un abonnement IPTV pas cher ne sert à rien sans un bon lecteur : choisissez d'abord l'application adaptée à votre écran.</p>
 </div></section>'''
     + f'''<section class="sec"><div class="wrap g2">
-<div class="ph">{img(I["android"], "Homme tenant un smartphone Android pour installer une application IPTV")}</div>
+<div class="ph">{img(I["android"], "Homme tenant un smartphone Android pour installer la meilleure application IPTV Android")}</div>
 <div class="prose"><span class="kicker">Android</span><h2>Box Android et IPTV Android TV</h2>
-<p>Sur une box Android ou un téléviseur Android TV, installez votre application depuis Google Play. Les meilleures applications IPTV Android sont TiviMate, pour son guide des programmes, et IPTV Smarters Pro, pour sa simplicité.</p>
+<p>Box Android, Android TV box, boitier Android TV, boitier TV Android, boîtier Android pour TV ou box TV Android TV : tous ces noms désignent le même petit appareil qui fait de votre téléviseur une Smart TV Android.</p>
+<p>Sur une box Android ou un téléviseur Android TV, installez votre application depuis Google Play. Les meilleures applications IPTV Android sont TiviMate, pour son guide des programmes, et IPTV Smarters Pro, pour sa simplicité. Que vous ayez cherché « meilleur appli IPTV Android » ou « meilleurs applications IPTV Android », ce sont nos deux choix.</p>
+<h3>Android TV IPTV : la configuration</h3>
+<p>Ouvrez le lecteur, choisissez la connexion par identifiants (ou par lien M3U), entrez les accès reçus sur WhatsApp, puis laissez la liste se charger.</p>
+<h3>IPTV Freebox</h3>
 <p>Les Freebox fonctionnant sous Android TV permettent aussi d'installer un lecteur depuis Google Play.</p>
 <h3>Fire TV Stick</h3>
 <p>Sur la clé d'Amazon, installez l'application depuis l'Appstore, ou utilisez l'application Downloader si votre lecteur n'y figure pas. Ouvrez ensuite le lecteur et entrez vos identifiants.</p></div>
@@ -688,6 +701,7 @@ inst_body = (
 </div></section>'''
     + f'''<section class="sec"><div class="wrap prose">
 <span class="kicker">Matériel</span><h2>Les meilleurs boîtiers IPTV : nos critères</h2>
+<p>La recherche « meilleurs boitier IPTV » revient souvent. Plutôt qu'un modèle précis, voici ce qui compte :</p>
 <ul><li>Android TV récent, pour accéder à Google Play et aux meilleurs lecteurs IPTV.</li>
 <li>Sortie 4K si votre téléviseur est 4K.</li>
 <li>Port Ethernet : une connexion filaire est plus stable que le Wi-Fi.</li>
@@ -711,10 +725,12 @@ cat = [("Chaînes françaises", "Les chaînes généralistes et thématiques fra
        ("International", "Chaînes d'autres pays et en d'autres langues.")]
 cat_html = "".join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in cat)
 ch_faq = [
-    ("Où trouver la liste complète des chaînes IPTV ?",
+    ("Où trouver la liste des chaines IPTV complète ?",
      f"Demandez-la sur WhatsApp : nous vous envoyons la liste des chaînes IPTV à jour. Pendant l'essai gratuit de 24&nbsp;h, vous la voyez aussi directement dans votre lecteur."),
     ("Combien de chaînes contient l'abonnement ?",
      f"L'abonnement donne accès à {CH} chaînes et à {VOD} films et séries."),
+    ("Que veut dire « IPTV M3U list » ?",
+     "C'est le nom anglais de la liste M3U. On voit aussi « IPTV list M3U », « M3U IPTV liste » ou « M3U liste IPTV » : il s'agit toujours du même fichier qui contient vos chaînes."),
     ("Qu'est-ce que l'EPG ?",
      "L'EPG (guide électronique des programmes) affiche ce qui passe maintenant et ensuite sur chaque chaîne, directement dans votre lecteur IPTV."),
     ("Qu'est-ce qu'une liste M3U IPTV ?",
@@ -728,14 +744,15 @@ ch_body = (
          f"{CH} chaînes classées par catégories, avec guide des programmes (EPG), plus {VOD} films et séries. Demandez la liste des chaînes IPTV complète sur WhatsApp.",
          crumb="Chaînes", stats=True)
     + f'''<section class="sec"><div class="wrap">
-<span class="kicker">Catégories</span><h2>La liste des chaînes IPTV par catégorie</h2>
+<span class="kicker">Catégories</span><h2>La liste des chaines IPTV par catégorie</h2>
 <p class="lead">La liste des chaînes IPTV est organisée par catégories dans votre lecteur, pour trouver rapidement ce que vous cherchez. Exemples de catégories :</p>
 <div class="g4" style="margin-top:22px">{cat_html}</div>
+<p class="mut" style="margin-top:18px">Vous cherchez une « liste chaine IPTV » ou une « liste chaines IPTV » à jour ? Demandez-la sur WhatsApp : nous vous envoyons la liste IPTV en vigueur.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_LIST}" target="_blank" rel="noopener">Recevoir la liste complète</a></div>
 </div></section>'''
     + f'''<section class="sec alt"><div class="wrap g2">
 <div class="prose"><span class="kicker">Sport</span><h2>IPTV sport et football</h2>
-<p>Pour les fans d'IPTV sport, la stabilité compte plus que tout : un match ne se regarde pas en différé. Testez les chaînes de football pendant un vrai match grâce à l'essai gratuit de 24&nbsp;h.</p>
+<p>IPTV sports : football, grands matchs et compétitions sont dans les catégories sport. Pour l'IPTV foot comme pour les autres sports, la stabilité compte plus que tout : un match ne se regarde pas en différé. Testez les chaînes de football pendant un vrai match grâce à l'essai gratuit de 24&nbsp;h.</p>
 <p>Pour l'IPTV football en 4K, choisissez la formule {TIERS[-1]}.</p></div>
 <div class="ph">{img(I["stadium"], "Match de football la nuit dans un stade, IPTV football en direct")}</div>
 </div></section>'''
@@ -744,7 +761,7 @@ ch_body = (
 <div class="prose"><span class="kicker">EPG</span><h2>EPG : le guide des programmes</h2>
 <p>L'EPG affiche le programme en cours et à venir sur chaque chaîne. Il s'affiche dans les lecteurs qui le prennent en charge, comme TiviMate ou IPTV Smarters Pro.</p>
 <h3>Liste M3U et liste de lecture IPTV</h3>
-<p>Votre liste M3U IPTV est la liste de lecture qui contient toutes les chaînes. Vous la recevez avec vos accès, à coller dans votre lecteur : voir le <a href="/installation/">guide d'installation</a>.</p></div>
+<p>Votre liste M3U IPTV, ou liste IPTV M3U, est la liste de lecture qui contient toutes les chaînes. Vous la recevez avec vos accès, à coller dans votre lecteur : voir le <a href="/installation/">guide d'installation</a>.</p></div>
 </div></section>'''
     + pricing() + trust() + steps() + reviews() + faq(ch_faq)
 )
@@ -787,7 +804,7 @@ faq_items = [
      "Tout abonnement IPTV fonctionne sur box Android avec un bon lecteur comme TiviMate ou IPTV Smarters Pro. Choisissez la formule 4K si votre box et votre TV sont 4K."),
     ("Faut-il un VPN pour IPTV ?",
      "Un VPN n'est pas obligatoire. Il chiffre votre connexion ; selon votre fournisseur d'accès, il peut améliorer ou au contraire réduire la fluidité. Testez avec et sans."),
-    ("Qu'est-ce qu'un lien IPTV ou un lien M3U ?",
+    ("IPTV lien M3U : qu'est-ce qu'un lien IPTV ?",
      "Un lien IPTV (ou lien M3U) est l'adresse de votre liste de chaînes. Vous le collez dans votre lecteur. Ne partagez jamais vos liens IPTV : ils sont liés à votre abonnement."),
 ]
 fix_steps = [
@@ -813,7 +830,7 @@ faqp_body = (
 <div class="prose"><span class="kicker">Stabilité</span><h2>IPTV stable : ce qui compte</h2>
 <p>Une IPTV stable dépend de deux côtés : le serveur IPTV du fournisseur, qui doit tenir les heures de pointe, et votre installation (débit, Wi-Fi ou Ethernet, lecteur à jour).</p>
 <h3>Serveur IPTV, lien IPTV et VPN</h3>
-<p>L'adresse du serveur et votre lien M3U font partie des accès que nous vous envoyons. Un VPN pour IPTV reste facultatif : testez avec et sans pour voir ce qui fonctionne le mieux chez vous.</p></div>
+<p>L'adresse du serveur et votre lien M3U font partie des accès que nous vous envoyons. IPTV lien M3U ou identifiants : les deux méthodes fonctionnent selon votre lecteur. Un VPN pour IPTV reste facultatif : testez avec et sans pour voir ce qui fonctionne le mieux chez vous.</p></div>
 <div class="ph">{img(I["datacenter"], "Salle de serveurs avec câbles bleus, infrastructure d'un service IPTV stable")}</div>
 </div></section>'''
     + faq(faq_items, "Toutes les questions fréquentes")
