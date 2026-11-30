@@ -28,6 +28,5 @@ Plain HTML, CSS and JS. No WordPress, no database. Vercel serves the files as th
 4. The site goes live on `*.vercel.app`. Connect the domain only when you are ready.
 
 ## Before going live
-- The WhatsApp number in `site-config.json` (33612345678) looks like a placeholder. Replace it with the real one.
 - The legal pages contain `[À compléter par le propriétaire]` markers (company name, address, payment methods, refund terms).
 - The reviews sections hold empty placeholders. Add only real customer reviews (search for `REVIEW PLACEHOLDER` in `tools/build.py`).
