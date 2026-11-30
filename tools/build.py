@@ -204,7 +204,10 @@ td b{color:var(--txt)}
 @media(max-width:900px){.steps{grid-template-columns:1fr}}
 /* devices */
 .dev{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.dev span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem}
+.dev span,.dev a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem}
+.dev a{color:var(--txt);text-decoration:none;transition:border-color .15s,background .15s}.dev a:hover{border-color:var(--acc2);background:var(--card2);text-decoration:none}
+.anchor{scroll-margin-top:84px}
+.ol{margin:12px 0 0 1.2em;color:var(--mut)}.ol li{margin:.45em 0;padding-left:4px}
 /* reviews */
 .rv{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--mut);background:rgba(255,255,255,.015);min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem}
 /* faq */
@@ -325,11 +328,20 @@ def multi_table():
 </div></section>'''
 
 
-def devices(pid="tv_cabinet", alt="Téléviseur à écran plat posé sur un meuble, prêt pour l'IPTV"):
+DEVICES = [("smart-tv-samsung", "Smart TV Samsung"), ("smart-tv-lg", "Smart TV LG"), ("box-android", "Box Android"),
+           ("android-tv", "Android TV"), ("fire-tv-stick", "Fire TV Stick"), ("iphone-ipad", "iPhone et iPad"),
+           ("smartphone-android", "Smartphone Android"), ("pc-mac", "PC et Mac")]
+
+
+def devices(pid="tv_cabinet", alt="Téléviseur à écran plat posé sur un meuble, prêt pour l'IPTV", links=False):
+    if links:
+        pills = "".join('<a href="/appareils/#%s">%s</a>' % (a, n) for a, n in DEVICES)
+    else:
+        pills = "".join("<span>%s</span>" % n for a, n in DEVICES)
     return f'''<section class="sec"><div class="wrap g2">
 <div><span class="kicker">Appareils</span><h2>Sur tous vos écrans</h2>
 <p class="lead">Smart TV, box Android, clé Fire TV Stick, smartphone, tablette ou ordinateur : il suffit d'une application de lecture IPTV et de vos identifiants.</p>
-<div class="dev"><span>Smart TV Samsung</span><span>Smart TV LG</span><span>Box Android</span><span>Android TV</span><span>Fire TV Stick</span><span>iPhone et iPad</span><span>Smartphone Android</span><span>PC et Mac</span></div>
+<div class="dev">{pills}</div>
 <div class="btns"><a class="btn btn-g" href="/installation/">Voir le guide d'installation</a></div></div>
 <div class="ph">{img(I[pid], alt)}</div>
 </div></section>'''
@@ -459,7 +471,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="logo" href="/">{esc(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">WhatsApp</a></div></div>
-<div><h4>Le site</h4>{fnav}</div>
+<div><h4>Le site</h4>{fnav}<a href="/appareils/">Appareils compatibles</a></div>
 <div><h4>Informations légales</h4>{flegal}</div>
 </div>
 <div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
@@ -531,7 +543,7 @@ home_body = (
 <div class="btns"><a class="btn btn-g" href="/chaines/">Voir la liste des chaînes</a></div></div>
 <div class="ph">{img(I["stadium"], "Match de football dans un stade éclairé la nuit, à regarder en direct en IPTV")}</div>
 </div></section>'''
-    + devices()
+    + devices(links=True)
     + steps()
     + trial()
     + reviews("IPTV France avis : ce que disent nos clients")
@@ -888,6 +900,126 @@ write("/faq/", page("/faq/",
       "IPTV ne fonctionne plus : 6 étapes pour réparer. Serveur IPTV, lien M3U, VPN pour IPTV, IPTV stable, connexion nécessaire : toutes les réponses.",
       faqp_body, ld=[crumbs_ld("/faq/", "FAQ"), faq_ld(faq_items)], og_img="cables"))
 
+# ================================================================ APPAREILS  (devices: which players work where)
+INST = '<a href="/installation/">guide d\'installation</a>'
+DEV = [
+    dict(id="smart-tv-samsung", name="Smart TV Samsung", diff="Moyen",
+         apps=["Smart IPTV", "IBO Player"],
+         intro="Les Smart TV Samsung récentes fonctionnent sous Tizen, le système de Samsung. Pas besoin de boîtier : le lecteur IPTV s'installe directement sur le téléviseur, depuis sa boutique d'applications. Smart IPTV et IBO Player sont les deux lecteurs les plus utilisés sur ces téléviseurs.",
+         steps=["Connectez le téléviseur à internet, de préférence par câble Ethernet.",
+                "Ouvrez la boutique Apps de Samsung et recherchez Smart IPTV ou IBO Player.",
+                "Lancez l'application une première fois : elle affiche l'identifiant de l'appareil (adresse MAC).",
+                "Envoyez-nous le modèle du téléviseur sur WhatsApp et poursuivez avec le " + INST + "."],
+         tip="Selon l'année du modèle et le pays, une application peut ne pas apparaître dans la boutique. Une clé Fire TV Stick ou une box Android branchée en HDMI règle alors le problème.",
+         img=("tv_cabinet", "Téléviseur à écran plat sur un meuble, prêt pour le lecteur Smart IPTV")),
+    dict(id="smart-tv-lg", name="Smart TV LG", diff="Moyen",
+         apps=["Smart IPTV", "IBO Player"],
+         intro="Les Smart TV LG utilisent webOS. Comme chez Samsung, le lecteur IPTV s'installe directement sur le téléviseur, sans matériel supplémentaire.",
+         steps=["Vérifiez que le téléviseur est bien connecté à internet.",
+                "Ouvrez le LG Content Store et recherchez votre lecteur.",
+                "Installez-le, puis ouvrez-le pour afficher l'identifiant de l'appareil.",
+                "Écrivez-nous sur WhatsApp avec le modèle de votre TV pour la suite."],
+         tip="Smart IPTV et IBO Player sont des lecteurs : ils peuvent demander leur propre activation auprès de leur éditeur, indépendamment de votre abonnement IPTV.",
+         img=("remote_hand", "Main tenant une télécommande pour ouvrir un lecteur IPTV sur une Smart TV")),
+    dict(id="box-android", name="Box Android", diff="Facile",
+         apps=["TiviMate", "IPTV Smarters Pro", "VLC"],
+         intro="Une box Android, qu'on appelle aussi Android TV box ou boitier Android TV, se branche en HDMI sur n'importe quel téléviseur et le transforme en Smart TV. C'est un boîtier IPTV très souple : la plupart des lecteurs IPTV existent sur Android.",
+         steps=["Branchez la box en HDMI et connectez-la à internet (Ethernet conseillé).",
+                "Connectez-vous à votre compte Google sur la box.",
+                "Installez votre lecteur IPTV depuis Google Play.",
+                "Ouvrez-le et saisissez les accès reçus sur WhatsApp."],
+         tip="Préférez une box certifiée Android TV : elle donne accès à Google Play. Certaines box d'entrée de gamme tournent sur un Android non officiel, sans Google Play.",
+         img=("remote_table", "Télécommande posée devant un téléviseur relié à une box Android")),
+    dict(id="android-tv", name="Android TV", diff="Facile",
+         apps=["TiviMate", "IPTV Smarters Pro", "VLC"],
+         intro="De nombreux téléviseurs (Sony, Philips ou TCL, entre autres) intègrent Android TV ou Google TV. L'IPTV Android TV fonctionne alors sans aucun boîtier : le lecteur s'installe directement sur la TV. Côté IPTV Freebox, les Freebox qui tournent sous Android TV fonctionnent de la même manière.",
+         steps=["Ouvrez Google Play depuis le menu du téléviseur.",
+                "Recherchez votre lecteur et installez-le.",
+                "Ouvrez-le et choisissez la connexion par identifiants.",
+                "Saisissez les accès reçus sur WhatsApp."],
+         tip="TiviMate est pensé pour la télécommande et affiche un guide des programmes clair : pour beaucoup d'utilisateurs, c'est la meilleure application IPTV sur Android TV au quotidien.",
+         img=("remote_tv", "Personne tenant une télécommande devant un téléviseur, pour l'IPTV Android TV")),
+    dict(id="fire-tv-stick", name="Fire TV Stick", diff="Moyen",
+         apps=["TiviMate", "IPTV Smarters Pro", "VLC"],
+         intro="La Fire TV Stick est une petite clé HDMI d'Amazon. Ce boîtier IPTV Amazon se branche à l'arrière du téléviseur et convient très bien à une TV ancienne ou non connectée.",
+         steps=["Branchez la clé sur un port HDMI et connectez-la au Wi-Fi.",
+                "Cherchez votre lecteur dans l'Appstore Amazon.",
+                "S'il n'y figure pas, installez l'application Downloader, puis autorisez-la dans les paramètres à installer des applications.",
+                "Ouvrez le lecteur et entrez vos accès."],
+         tip="Si le Wi-Fi est faible derrière le téléviseur, rapprochez la box internet ou utilisez l'adaptateur Ethernet d'Amazon pour Fire TV.",
+         img=None),
+    dict(id="iphone-ipad", name="iPhone et iPad", diff="Facile",
+         apps=["IPTV Smarters Pro", "VLC"],
+         intro="Sur iPhone et iPad, l'IPTV se regarde partout dans la maison, sans téléviseur. Le nom exact de l'application IPTV Smarters peut varier sur l'App Store.",
+         steps=["Ouvrez l'App Store.",
+                "Installez votre lecteur IPTV.",
+                "Ouvrez-le et ajoutez votre compte avec les accès reçus sur WhatsApp."],
+         tip="Avec AirPlay, vous pouvez envoyer l'image vers une Apple TV ou un téléviseur compatible AirPlay, si le lecteur le permet.",
+         img=("phone_night", "Smartphone tenu en main la nuit, pour regarder l'IPTV sur iPhone ou iPad")),
+    dict(id="smartphone-android", name="Smartphone Android", diff="Facile",
+         apps=["IPTV Smarters Pro", "VLC"],
+         intro="Votre smartphone Android devient un téléviseur de poche. Les lecteurs s'installent depuis Google Play, comme n'importe quelle application.",
+         steps=["Ouvrez Google Play.",
+                "Installez votre lecteur IPTV.",
+                "Ajoutez votre compte avec les accès reçus sur WhatsApp."],
+         tip="Sur le réseau mobile, la vidéo HD consomme beaucoup de données : préférez le Wi-Fi.",
+         img=("android", "Homme tenant un smartphone Android, prêt pour un lecteur IPTV")),
+    dict(id="pc-mac", name="PC et Mac", diff="Facile",
+         apps=["VLC"],
+         intro="Sur ordinateur, un logiciel IPTV suffit : pas besoin de matériel en plus. VLC est un lecteur IPTV gratuit qui fonctionne sur Windows comme sur Mac.",
+         steps=["Téléchargez VLC depuis son site officiel, videolan.org.",
+                "Installez-le, puis ouvrez-le.",
+                "Dans le menu, choisissez l'ouverture d'un flux réseau et collez le lien reçu sur WhatsApp."],
+         tip="Branchez l'ordinateur en Ethernet et mettez en pause les téléchargements en cours pour une image plus fluide.",
+         img=None),
+]
+dev_rows = "".join(f'<tr><td><b><a href="#{d["id"]}">{d["name"]}</a></b></td><td>{", ".join(d["apps"])}</td><td>{d["diff"]}</td></tr>' for d in DEV)
+dev_secs = []
+for i, d in enumerate(DEV):
+    chips = "".join("<span>%s</span>" % a for a in d["apps"])
+    stp = "".join("<li>%s</li>" % x for x in d["steps"])
+    inner = f'''<span class="kicker">Appareil {i+1} / {len(DEV)}</span><h2>{d["name"]}</h2>
+<p class="lead">{d["intro"]}</p>
+<h3 style="margin-top:22px">Lecteurs compatibles</h3><div class="dev" style="margin-top:10px">{chips}</div>
+<h3 style="margin-top:22px">Mise en route</h3><ol class="ol">{stp}</ol>
+<p class="note"><b>Astuce :</b> {d["tip"]}</p>'''
+    body_d = (f'<div class="wrap g2"><div>{inner}</div><div class="ph">{img(I[d["img"][0]], d["img"][1])}</div></div>'
+              if d["img"] else f'<div class="wrap"><div style="max-width:820px">{inner}</div></div>')
+    dev_secs.append(f'<section class="sec{" alt" if i % 2 == 0 else ""} anchor" id="{d["id"]}">{body_d}</section>')
+
+WA_ORDER = wa("Bonjour, je souhaite commander un abonnement %s. Mon appareil : " % B)
+app_faq = [
+    ("Quel appareil choisir pour regarder l'IPTV ?",
+     "Si votre téléviseur est une Smart TV Samsung, LG ou Android TV, commencez par lui : rien à acheter. Sinon, une box Android ou une Fire TV Stick branchée en HDMI fait l'affaire."),
+    ("Faut-il un boîtier IPTV si j'ai déjà une Smart TV ?",
+     "Non, pas forcément. Un boîtier devient utile si le lecteur voulu n'est pas disponible sur votre téléviseur, ou si l'application de la TV est lente."),
+    ("Peut-on utiliser le même abonnement sur plusieurs appareils ?",
+     "Vous pouvez installer le lecteur sur plusieurs appareils. Pour regarder sur plusieurs écrans en même temps, choisissez une formule multi-écrans : voir les <a href=\"/tarifs/\">tarifs</a>."),
+]
+app_body = (
+    hero("screen_room", "Grand écran dans une pièce sombre : l'IPTV sur tous vos écrans",
+         "Sur tous vos écrans — appareils compatibles IPTV",
+         "Smart TV, box Android, Fire TV Stick, smartphone, tablette ou ordinateur : voici quel lecteur IPTV utiliser sur chaque appareil, et comment le mettre en route.",
+         crumb="Appareils compatibles", ctas=False)
+    + f'''<section class="sec"><div class="wrap">
+<span class="kicker">En résumé</span><h2>Quel lecteur IPTV pour quel appareil ?</h2>
+<p class="lead">Un lecteur IPTV, ou lecteur pour IPTV, est l'application qui affiche vos chaînes. Que vous ayez cherché « meilleur application IPTV », « meilleur appli IPTV » ou « meilleur app IPTV Android », la bonne réponse dépend d'abord de votre écran :</p>
+<div class="tw" style="margin-top:22px"><table><thead><tr><th>Appareil</th><th>Lecteurs IPTV</th><th>Difficulté</th></tr></thead><tbody>{dev_rows}</tbody></table></div>
+<p class="mut" style="margin-top:14px">Les étapes détaillées, lecteur par lecteur, sont dans notre <a href="/installation/">guide d'installation</a>.</p>
+</div></section>'''
+    + "".join(dev_secs)
+    + f'''<section class="sec"><div class="wrap"><div class="cta">{img(I["phone_sil"], "Silhouette d'une personne tenant un smartphone pour commander sur WhatsApp")}
+<span class="kicker">Commander</span><h2>Votre appareil est dans la liste ?</h2>
+<p>Commandez sur WhatsApp en indiquant votre appareil : nous vous envoyons vos accès et vous aidons à choisir le bon lecteur.</p>
+<div class="btns"><a class="btn btn-wa" href="{WA_ORDER}" target="_blank" rel="noopener">Commander sur WhatsApp</a><a class="btn btn-g" href="/installation/">Guide d'installation</a><a class="btn btn-g" href="/tarifs/">Voir les tarifs</a></div>
+</div></div></section>'''
+    + faq(app_faq)
+)
+write("/appareils/", page("/appareils/",
+      f"Sur tous vos écrans — appareils compatibles IPTV | {B}",
+      "Smart TV Samsung et LG, box Android, Android TV, Fire TV Stick, iPhone, iPad, smartphone Android, PC et Mac : quel lecteur IPTV utiliser sur chaque appareil.",
+      app_body, ld=[crumbs_ld("/appareils/", "Appareils compatibles"), faq_ld(app_faq)], og_img="screen_room"))
+
 # ================================================================ LEGAL (owner must complete)
 TODO = '<span style="color:var(--acc2)">[À compléter par le propriétaire]</span>'
 legal = {
@@ -910,7 +1042,7 @@ nf = page("/404", f"Page introuvable | {B}", "Page introuvable.",
 nf = nf.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">')
 open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(nf)
 
-prio = {"/": "1.0", "/tarifs/": "0.9", "/meilleur-iptv-france/": "0.9", "/chaines/": "0.8", "/installation/": "0.8", "/faq/": "0.7"}
+prio = {"/": "1.0", "/tarifs/": "0.9", "/meilleur-iptv-france/": "0.9", "/chaines/": "0.8", "/installation/": "0.8", "/faq/": "0.7", "/appareils/": "0.7"}
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for pth in PAGES:
     sm.append(f"<url><loc>{BASE}{pth}</loc><lastmod>{TODAY}</lastmod><priority>{prio.get(pth, '0.3')}</priority></url>")
