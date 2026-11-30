@@ -1,0 +1,856 @@
+# -*- coding: utf-8 -*-
+"""
+Static site generator for the IPTV site.
+Every brand / price / count / WhatsApp value comes from ../site-config.json.
+Change site-config.json, then run:  python3 tools/build.py
+Output: static HTML at the repo root (index.html + one folder per page).
+"""
+import json, os, html, urllib.parse, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+C = json.load(open(os.path.join(ROOT, "site-config.json"), encoding="utf-8"))
+
+B = C["brand"]
+DOMAIN = C["domain"]
+BASE = "https://" + DOMAIN
+CH = C["channels"]
+VOD = C["vod"]
+UP = C["uptime"]
+CUR = C["currency"]
+WA = "".join(ch for ch in str(C["whatsapp"]) if ch.isdigit())
+LANG = C.get("language", "fr")
+TODAY = datetime.date.today().isoformat()
+
+
+# ---------------------------------------------------------------- helpers
+def money(v):
+    return ("%.2f" % v).replace(".", ",") + " " + CUR
+
+
+def plans(tier):
+    return sorted([p for p in C["plans"] if p["name"] == tier], key=lambda p: p["months"])
+
+
+def plan(tier, months):
+    for p in C["plans"]:
+        if p["name"] == tier and p["months"] == months:
+            return p
+    return None
+
+
+TIERS = []
+for p in C["plans"]:
+    if p["name"] not in TIERS:
+        TIERS.append(p["name"])
+
+ALL_PRICES = [p["price"] for p in C["plans"]]
+MIN_PRICE = min(ALL_PRICES)
+TWELVE = [p for p in C["plans"] if p["months"] == 12]
+MIN_12 = min(p["price"] for p in TWELVE) if TWELVE else MIN_PRICE
+MULTI = C.get("multi_screen_12mo_eur", {})
+
+
+def months_label(m):
+    return "%d mois" % m
+
+
+def wa(msg):
+    return "https://wa.me/%s?text=%s" % (WA, urllib.parse.quote(msg))
+
+
+def wa_plan(p):
+    return wa("Bonjour, je souhaite commander l'abonnement %s %s (%s) sur %s."
+              % (p["name"], months_label(p["months"]), money(p["price"]), B))
+
+
+WA_TRIAL = wa("Bonjour, je souhaite l'essai gratuit 24h de %s. Mon appareil : " % B)
+WA_INFO = wa("Bonjour, j'ai une question sur %s." % B)
+WA_LIST = wa("Bonjour, pouvez-vous m'envoyer la liste complète des chaînes de %s ?" % B)
+WA_HELP = wa("Bonjour, mon IPTV ne fonctionne plus. Mon appareil et mon lecteur : ")
+
+
+def img(pid, alt, cls="", eager=False):
+    src = "https://images.unsplash.com/photo-%s?w=1200&q=80" % pid
+    return ('<img src="%s" alt="%s" width="1200" height="800"%s%s>'
+            % (src, html.escape(alt), ' class="%s"' % cls if cls else "",
+               ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'))
+
+
+# Real Unsplash photos, chosen by section topic (dark / cinematic mood)
+I = {
+    "screen_room": "1688678004647-945d5aaf91c1",   # large screen in a dark room, people watching
+    "projector":   "1762541693135-fb989de961e1",   # projector beams in an empty cinema
+    "auditorium":  "1650475958723-e8d850c26f67",   # people sitting in a dark auditorium
+    "stadium":     "1706675780107-7c43cc487928",   # football match in a stadium at night
+    "crowd":       "1629217855633-79a6925d6c47",   # people watching a football game in a stadium
+    "remote_tv":   "1649731929606-cb8a84d7006e",   # person holding a remote in front of a TV
+    "remote_hand": "1584905066893-7d5c142ba4e1",   # hand holding a black remote
+    "remote_table":"1538131587570-641359811581",   # remote control in front of a television
+    "tv_cabinet":  "1646861039459-fd9e3aabf3fb",   # flat screen TV on a cabinet
+    "phone_night": "1510717029971-27681a0e9da9",   # person holding a smartphone at night
+    "phone_sil":   "1423784346385-c1d4dac9893a",   # silhouette holding a smartphone
+    "android":     "1576176243977-7c62b6472a31",   # man holding an Android smartphone
+    "servers":     "1695668548342-c0c1ad479aee",   # rack of servers
+    "cables":      "1558494949-ef010cbdcc31",      # network cables
+    "datacenter":  "1564457461758-8ff96e439e83",   # server room, blue cables
+}
+
+NAV = [
+    ("/", "Accueil"),
+    ("/meilleur-iptv-france/", "Meilleur IPTV"),
+    ("/tarifs/", "Tarifs"),
+    ("/chaines/", "Chaînes"),
+    ("/installation/", "Installation"),
+    ("/faq/", "FAQ"),
+]
+LEGAL = [
+    ("/mentions-legales/", "Mentions légales"),
+    ("/cgv/", "Conditions générales de vente"),
+    ("/confidentialite/", "Politique de confidentialité"),
+    ("/remboursement/", "Politique de remboursement"),
+]
+
+CSS = r"""
+:root{--bg:#07080b;--bg2:#0c0e14;--card:#12151d;--card2:#171b25;--line:#242a39;--txt:#eef0f5;--mut:#a4abbb;--acc:#ff5a36;--acc2:#ffb547;--ok:#3ddc97;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5.4vw,3.6rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:750;margin-bottom:.6em}
+h3{font-size:1.15rem;font-weight:700;margin-bottom:.4em}
+p+p{margin-top:.8em}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 20px}
+.sec{padding:76px 0}.sec.alt{background:var(--bg2)}
+.kicker{display:inline-block;color:var(--acc2);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8em}
+.lead{color:var(--mut);font-size:1.08rem;max-width:760px}
+.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.9em 1.4em;border-radius:999px;font-weight:700;border:1px solid transparent;transition:transform .15s,box-shadow .15s,background .15s;text-decoration:none!important;text-align:center}
+.btn:hover{transform:translateY(-2px)}
+.btn-p{background:linear-gradient(135deg,var(--acc),#ff7f3f);color:#fff;box-shadow:0 10px 30px -10px rgba(255,90,54,.7)}
+.btn-g{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--txt)}
+.btn-wa{background:#1faa59;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+/* header */
+.hd{position:sticky;top:0;z-index:50;background:rgba(7,8,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hd .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.logo{font-family:Sora,sans-serif;font-weight:800;font-size:1.15rem;color:var(--txt)!important;white-space:nowrap;text-decoration:none!important}
+.logo span{color:var(--acc)}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{color:var(--mut);padding:8px 12px;border-radius:10px;font-weight:600;font-size:.94rem;text-decoration:none}
+.nav a:hover,.nav a[aria-current]{color:var(--txt);background:rgba(255,255,255,.06)}
+.nav .btn{padding:.6em 1.1em;margin-left:8px;color:#fff}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:44px;height:40px;font-size:1.2rem;cursor:pointer}
+@media(max-width:920px){.burger{display:block}.nav{position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;background:#0a0c11;border-bottom:1px solid var(--line);padding:12px 20px 20px;display:none}.nav.open{display:flex}.nav a{padding:12px}.nav .btn{margin:8px 0 0}}
+/* hero */
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.9) brightness(.62)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,8,11,.35) 0%,rgba(7,8,11,.55) 45%,var(--bg) 100%),radial-gradient(80% 60% at 15% 80%,rgba(255,90,54,.18),transparent 70%)}
+.hero .wrap{padding-top:120px;padding-bottom:64px}
+.hero p.lead{color:#cfd3dd;margin-top:18px}
+.hero.sm{min-height:min(62vh,560px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:38px;max-width:880px}
+.stat{background:rgba(18,21,29,.72);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(6px)}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:1.45rem;color:#fff}
+.stat span{color:var(--mut);font-size:.86rem}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+/* grids & cards */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.g2{grid-template-columns:1fr;gap:28px}.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card p{color:var(--mut)}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,90,54,.12);color:var(--acc);font-size:1.3rem;margin-bottom:14px}
+.ph{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:var(--card)}
+.ph img{width:100%;height:100%;object-fit:cover;filter:brightness(.85) saturate(.95)}
+.list{list-style:none;margin-top:16px}
+.list li{padding-left:28px;position:relative;margin:.5em 0;color:var(--mut)}
+.list li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+/* pricing */
+.tier-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:34px 0 14px}
+.tier-h h3{font-size:1.35rem;margin:0}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column}
+.pc.hl{border-color:rgba(255,181,71,.6);background:linear-gradient(180deg,rgba(255,181,71,.08),var(--card) 60%)}
+.pc .tag{position:absolute;top:-12px;left:22px;background:var(--acc2);color:#1b1205;font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.pc .dur{color:var(--mut);font-weight:600}
+.pc .amt{font-family:Sora,sans-serif;font-size:2.1rem;font-weight:800;margin:6px 0 2px}
+.pc .pm{color:var(--acc2);font-weight:600;font-size:.92rem}
+.pc ul{list-style:none;margin:16px 0 20px;flex:1}
+.pc li{color:var(--mut);font-size:.93rem;padding:4px 0 4px 22px;position:relative}
+.pc li::before{content:"✓";position:absolute;left:0;color:var(--ok)}
+.pc .btn{width:100%}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--card2);font-family:Sora,sans-serif;font-size:.92rem}
+td{color:var(--mut)}tr:last-child td{border-bottom:0}
+td b{color:var(--txt)}
+/* steps */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-family:Sora,sans-serif;margin-bottom:14px}
+.step p{color:var(--mut)}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+/* devices */
+.dev{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dev span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem}
+/* reviews */
+.rv{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--mut);background:rgba(255,255,255,.015);min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem}
+/* faq */
+.faq{max-width:860px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.faq summary{cursor:pointer;padding:18px 52px 18px 20px;font-weight:700;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--acc2)}
+.faq details[open] summary::after{content:"–"}
+.faq .ans{padding:0 20px 20px;color:var(--mut)}
+/* cta band */
+.cta{position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--line);isolation:isolate;padding:56px 36px}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.4)}
+.cta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,8,11,.92),rgba(7,8,11,.45))}
+.cta p{color:#cfd3dd;max-width:620px}
+@media(max-width:600px){.cta{padding:40px 22px}}
+.prose{max-width:820px}
+.prose h2{margin-top:1.6em}.prose h3{margin-top:1.3em}
+.prose p,.prose li{color:var(--mut)}
+.prose ul,.prose ol{margin:.8em 0 .8em 1.3em}
+.note{border-left:3px solid var(--acc2);background:rgba(255,181,71,.06);padding:14px 18px;border-radius:0 12px 12px 0;color:var(--mut);margin-top:18px}
+.crumb{font-size:.86rem;color:var(--mut);margin-bottom:14px}.crumb a{color:var(--mut)}
+/* footer */
+.ft{border-top:1px solid var(--line);padding:56px 0 30px;background:#05060a;margin-top:0}
+.ft .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+.ft h4{font-family:Sora,sans-serif;margin-bottom:12px}
+.ft a{display:block;color:var(--mut);padding:3px 0}
+.ft p{color:var(--mut);font-size:.93rem}
+.ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
+@media(max-width:800px){.ft .cols{grid-template-columns:1fr}}
+.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#1faa59;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
+.wa-f svg{width:30px;height:30px;fill:#fff}
+"""
+
+JS = "document.querySelector('.burger').addEventListener('click',function(){var n=document.querySelector('.nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))});"
+
+WA_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82s.7-2 .95-2.27c.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>')
+
+
+# ---------------------------------------------------------------- shared sections
+def trust():
+    return f'''<section class="sec alt"><div class="wrap">
+<span class="kicker">Transparence</span>
+<h2>Un abonnement simple, sans mauvaise surprise</h2>
+<div class="g3" style="margin-top:26px">
+<div class="card"><div class="ico">✕</div><h3>Sans contrat</h3><p>Vous choisissez une durée, vous payez une fois. Aucun engagement, aucune résiliation à faire.</p></div>
+<div class="card"><div class="ico">€</div><h3>Sans frais cachés</h3><p>Le prix affiché est le prix payé. Pas de frais d'activation ni de supplément ajouté au moment de commander.</p></div>
+<div class="card"><div class="ico">↻</div><h3>Sans renouvellement automatique</h3><p>À la fin de votre période, l'abonnement s'arrête. Vous renouvelez seulement si vous le décidez.</p></div>
+</div></div></section>'''
+
+
+def price_card(p, note_best=False):
+    pm = p["price"] / p["months"]
+    feats = ["1 écran", "%s chaînes" % CH, "%s films et séries" % VOD]
+    if "4K" in p["name"]:
+        feats.insert(1, "Qualité 4K")
+    feats += ["Sans renouvellement automatique"]
+    li = "".join("<li>%s</li>" % f for f in feats)
+    tag = '<span class="tag">Meilleur prix / mois</span>' if note_best else ""
+    pmtxt = "soit %s / mois" % money(pm) if p["months"] > 1 else "paiement unique"
+    return f'''<div class="pc{' hl' if note_best else ''}">{tag}
+<div class="dur">{p["name"]} · {months_label(p["months"])}</div>
+<div class="amt">{money(p["price"])}</div><div class="pm">{pmtxt}</div>
+<ul>{li}</ul>
+<a class="btn {'btn-p' if note_best else 'btn-g'}" href="{wa_plan(p)}" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>'''
+
+
+def pricing(title="Nos formules IPTV", intro=None, h="h2"):
+    intro = intro or ("Deux formules, plusieurs durées. Le prix par mois est indiqué sous chaque offre : "
+                      "plus la durée est longue, plus le mois revient moins cher.")
+    out = [f'<section class="sec" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
+    for t in TIERS:
+        ps = plans(t)
+        best = min(ps, key=lambda p: p["price"] / p["months"])
+        out.append(f'<div class="tier-h"><h3>{t}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
+        out += [price_card(p, p is best) for p in ps]
+        out.append("</div>")
+    out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
+    out.append("</div></section>")
+    return "".join(out)
+
+
+def multi_table():
+    if not MULTI:
+        return ""
+    rows = "".join(
+        f'<tr><td><b>{k} écrans</b></td><td>12 mois</td><td><b>{money(v)}</b></td><td><a href="{wa("Bonjour, je souhaite l abonnement %s écrans 12 mois (%s) sur %s." % (k, money(v), B))}" target="_blank" rel="noopener">Commander</a></td></tr>'
+        for k, v in sorted(MULTI.items(), key=lambda kv: int(kv[0])))
+    return f'''<section class="sec alt" id="multi-ecrans"><div class="wrap">
+<span class="kicker">Multi-écrans</span><h2>Plusieurs écrans dans la maison</h2>
+<p class="lead">Pour regarder sur plusieurs appareils en même temps, choisissez une formule multi-écrans de 12 mois.</p>
+<div class="tw" style="margin-top:24px"><table><thead><tr><th>Écrans</th><th>Durée</th><th>Prix</th><th>Commande</th></tr></thead><tbody>{rows}</tbody></table></div>
+</div></section>'''
+
+
+def devices(pid="tv_cabinet", alt="Téléviseur à écran plat posé sur un meuble, prêt pour l'IPTV"):
+    return f'''<section class="sec"><div class="wrap g2">
+<div><span class="kicker">Appareils</span><h2>Sur tous vos écrans</h2>
+<p class="lead">Smart TV, box Android, clé Fire TV Stick, smartphone, tablette ou ordinateur : il suffit d'une application de lecture IPTV et de vos identifiants.</p>
+<div class="dev"><span>Smart TV Samsung</span><span>Smart TV LG</span><span>Box Android</span><span>Android TV</span><span>Fire TV Stick</span><span>iPhone et iPad</span><span>Smartphone Android</span><span>PC et Mac</span></div>
+<div class="btns"><a class="btn btn-g" href="/installation/">Voir le guide d'installation</a></div></div>
+<div class="ph">{img(I[pid], alt)}</div>
+</div></section>'''
+
+
+def steps():
+    return f'''<section class="sec alt"><div class="wrap">
+<span class="kicker">Commander</span><h2>Prêt en 3 étapes</h2>
+<div class="steps" style="margin-top:26px">
+<div class="step"><h3>Écrivez-nous sur WhatsApp</h3><p>Choisissez votre formule et votre durée, puis cliquez sur « Commander » : le message est déjà prérempli.</p></div>
+<div class="step"><h3>Recevez vos identifiants</h3><p>Nous vous envoyons vos accès sur WhatsApp, avec l'aide pour les saisir dans votre application.</p></div>
+<div class="step"><h3>Regardez</h3><p>Ouvrez votre lecteur IPTV, entrez vos identifiants et profitez des chaînes, films et séries.</p></div>
+</div>
+<div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
+</div></section>'''
+
+
+def trial(pid="phone_night", alt="Personne utilisant son smartphone la nuit pour demander un essai IPTV"):
+    return f'''<section class="sec"><div class="wrap"><div class="cta">{img(I[pid], alt)}
+<span class="kicker">Essai gratuit</span><h2>Testez 24&nbsp;h gratuitement</h2>
+<p>Essai gratuit de 24&nbsp;h, sans carte bancaire. Envoyez-nous simplement votre type d'appareil sur WhatsApp et testez la qualité chez vous, sur votre connexion.</p>
+<div class="btns"><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Demander mon essai 24 h</a></div>
+</div></div></section>'''
+
+
+def reviews(h2="Avis clients"):
+    # Placeholders only. Never invent reviews, names or scores: paste real customer reviews here.
+    return f'''<section class="sec alt" id="avis"><div class="wrap">
+<span class="kicker">Avis</span><h2>{h2}</h2>
+<p class="lead">Nous publierons ici uniquement des avis de vrais clients.</p>
+<div class="g3" style="margin-top:24px">
+<!-- REVIEW PLACEHOLDER 1: real customer review goes here -->
+<div class="rv">Emplacement réservé à un avis client vérifié</div>
+<!-- REVIEW PLACEHOLDER 2: real customer review goes here -->
+<div class="rv">Emplacement réservé à un avis client vérifié</div>
+<!-- REVIEW PLACEHOLDER 3: real customer review goes here -->
+<div class="rv">Emplacement réservé à un avis client vérifié</div>
+</div></div></section>'''
+
+
+def faq(items, title="Questions fréquentes"):
+    q = "".join(f'<details><summary>{html.escape(a)}</summary><div class="ans">{b}</div></details>' for a, b in items)
+    return f'<section class="sec" id="faq"><div class="wrap"><span class="kicker">FAQ</span><h2>{title}</h2><div class="faq" style="margin-top:22px">{q}</div></div></section>'
+
+
+def faq_ld(items):
+    import re
+    def strip(s):
+        return re.sub(r"<[^>]+>", "", s).replace("&nbsp;", " ")
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": a,
+                            "acceptedAnswer": {"@type": "Answer", "text": strip(b)}} for a, b in items]}
+
+
+def crumbs_ld(path, name):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"},
+        {"@type": "ListItem", "position": 2, "name": name, "item": BASE + path}]}
+
+
+def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True):
+    st = ""
+    if stats:
+        st = f'''<div class="stats"><div class="stat"><b>{CH}</b><span>chaînes</span></div><div class="stat"><b>{VOD}</b><span>films et séries</span></div><div class="stat"><b>{UP}</b><span>disponibilité</span></div><div class="stat"><b>24&nbsp;h</b><span>essai gratuit</span></div></div>'''
+    cr = f'<nav class="crumb" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> › {crumb}</nav>' if crumb else ""
+    bt = f'''<div class="btns"><a class="btn btn-p" href="{'#tarifs' if crumb == 'Tarifs' else '/tarifs/'}">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
+    return f'''<section class="hero{' sm' if small else ''}">{img(I[pid], alt, eager=True)}<div class="wrap">{cr}<h1>{h1}</h1><p class="lead">{lead}</p>{bt}{st}</div></section>'''
+
+
+def page(path, title, desc, body, ld=(), og_img="screen_room"):
+    nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{n}</a>' for u, n in NAV)
+    fnav = "".join(f'<a href="{u}">{n}</a>' for u, n in NAV)
+    flegal = "".join(f'<a href="{u}">{n}</a>' for u, n in LEGAL)
+    lds = "".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in ld)
+    return f'''<!DOCTYPE html>
+<html lang="{LANG}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{BASE}{path}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="{html.escape(B)}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="{BASE}{path}">
+<meta property="og:image" content="https://images.unsplash.com/photo-{I[og_img]}?w=1200&q=80">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080b">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+{lds}
+</head>
+<body>
+<header class="hd"><div class="wrap"><a class="logo" href="/">{html.escape(B)}<span>.</span></a>
+<button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
+<nav class="nav" aria-label="Navigation principale">{nav}<a class="btn btn-p" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
+<main>
+{body}
+</main>
+<footer class="ft"><div class="wrap"><div class="cols">
+<div><a class="logo" href="/">{html.escape(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
+<div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">WhatsApp</a></div></div>
+<div><h4>Le site</h4>{fnav}</div>
+<div><h4>Informations légales</h4>{flegal}</div>
+</div>
+<div class="bar"><span>© {datetime.date.today().year} {html.escape(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
+</div></footer>
+<a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {html.escape(B)} sur WhatsApp">{WA_SVG}</a>
+<script>{JS}</script>
+</body>
+</html>'''
+
+
+PAGES = []
+
+
+def write(path, html_text):
+    d = os.path.join(ROOT, path.strip("/"))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(html_text)
+    PAGES.append(path)
+
+
+p12 = plan(TIERS[0], 12)
+d12 = plan(TIERS[-1], 12)
+p1 = plan(TIERS[0], 1)
+
+# ================================================================ HOME  (seed: France IPTV)
+home_faq = [
+    (f"Qu'est-ce que {B} ?",
+     f"{B} est un service France IPTV : vous regardez {CH} chaînes et {VOD} films et séries en streaming, via votre connexion internet, sur votre TV, votre box, votre smartphone ou votre ordinateur."),
+    ("Comment fonctionne l'essai gratuit ?",
+     f"L'essai dure 24&nbsp;h, il est gratuit et ne demande aucune carte bancaire. Écrivez-nous sur WhatsApp en indiquant votre appareil et nous vous envoyons vos accès de test."),
+    ("Y a-t-il un engagement ou un renouvellement automatique ?",
+     "Non. Vous payez une fois pour la durée choisie. Il n'y a pas de contrat et l'abonnement ne se renouvelle pas automatiquement."),
+    ("Combien coûte un abonnement IPTV premium ?",
+     f"L'abonnement {TIERS[0]} commence à {money(min(p['price'] for p in plans(TIERS[0])))} et la formule 12 mois est à {money(p12['price'])}. Tous les prix sont sur la <a href=\"/tarifs/\">page tarifs</a>."),
+    ("Quels appareils sont compatibles ?",
+     "Smart TV Samsung et LG, box Android, Android TV, Fire TV Stick, iPhone, iPad, smartphones Android, PC et Mac. Le <a href=\"/installation/\">guide d'installation</a> explique chaque appareil."),
+    ("IPTV en Suisse : le service fonctionne-t-il depuis la Suisse ?",
+     f"{B} est pensé pour le public français. Si vous êtes en Suisse, demandez l'essai gratuit de 24&nbsp;h sur WhatsApp pour vérifier la qualité depuis votre propre connexion avant de vous abonner."),
+    ("Où lire des avis IPTV France sur ce service ?",
+     "Les avis de nos clients seront publiés dans la section « Avis » de cette page. Nous n'y publions que des avis réels."),
+]
+home_body = (
+    hero("screen_room", "Grand écran dans une pièce sombre devant lequel des spectateurs regardent la télévision IPTV",
+         "France IPTV : vos chaînes, films et séries sur tous vos écrans",
+         f"{B} vous donne accès à {CH} chaînes et {VOD} films et séries, sans contrat ni renouvellement automatique. Testez gratuitement pendant 24&nbsp;h sur WhatsApp.",
+         small=False, stats=True)
+    + f'''<section class="sec"><div class="wrap g2">
+<div class="ph">{img(I["projector"], "Faisceau de projecteur dans une salle de cinéma vide, pour les films en streaming IPTV")}</div>
+<div><span class="kicker">Films et séries</span><h2>{VOD} films et séries à la demande</h2>
+<p class="lead">En plus des chaînes en direct, votre abonnement IPTV premium inclut un grand catalogue de films et séries à regarder quand vous voulez.</p>
+<ul class="list"><li>Films et séries accessibles depuis votre lecteur IPTV</li><li>Sur TV, smartphone, tablette ou ordinateur</li><li>Inclus dans toutes nos formules</li></ul></div>
+</div></section>'''
+    + trust()
+    + pricing("Abonnements IPTV pas chers, sans engagement",
+              f"Que vous cherchiez une IPTV abonnement 12 mois ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.")
+    + f'''<section class="sec alt"><div class="wrap">
+<span class="kicker">Choisir</span><h2>{TIERS[0]} ou {TIERS[-1]} ?</h2>
+<div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
+<tr><td><b>Pour qui</b></td><td>Pour regarder chaînes, films et séries au meilleur prix</td><td>Pour profiter de la qualité 4K sur un téléviseur compatible</td></tr>
+<tr><td><b>Durées</b></td><td>{", ".join(months_label(p["months"]) for p in plans(TIERS[0]))}</td><td>{", ".join(months_label(p["months"]) for p in plans(TIERS[-1]))}</td></tr>
+<tr><td><b>12 mois</b></td><td>{money(p12["price"])}</td><td>{money(d12["price"])}</td></tr>
+<tr><td><b>Essai gratuit 24 h</b></td><td>Oui</td><td>Oui</td></tr>
+</tbody></table></div>
+<p class="mut" style="margin-top:14px">Vous hésitez ? Notre page <a href="/meilleur-iptv-france/">meilleure IPTV France</a> détaille les critères pour bien choisir.</p>
+</div></section>'''
+    + f'''<section class="sec"><div class="wrap g2">
+<div><span class="kicker">Sport</span><h2>Le sport en direct</h2>
+<p class="lead">Les chaînes sport font partie du catalogue : football, grands matchs et compétitions, en direct sur votre téléviseur.</p>
+<div class="btns"><a class="btn btn-g" href="/chaines/">Voir la liste des chaînes</a></div></div>
+<div class="ph">{img(I["stadium"], "Match de football dans un stade éclairé la nuit, à regarder en direct en IPTV")}</div>
+</div></section>'''
+    + devices()
+    + steps()
+    + trial()
+    + reviews("IPTV France avis : ce que disent nos clients")
+    + f'''<section class="sec"><div class="wrap">
+<span class="kicker">Guides</span><h2>Bien démarrer</h2>
+<div class="g4" style="margin-top:22px">
+<a class="card" href="/meilleur-iptv-france/"><h3>Meilleur IPTV France</h3><p>Les critères pour choisir un bon fournisseur.</p></a>
+<a class="card" href="/tarifs/"><h3>Tarifs</h3><p>Toutes les formules et le prix par mois.</p></a>
+<a class="card" href="/installation/"><h3>Installation</h3><p>Smart IPTV, lecteurs et box Android.</p></a>
+<a class="card" href="/faq/"><h3>IPTV ne fonctionne plus ?</h3><p>Les solutions aux problèmes courants.</p></a>
+</div></div></section>'''
+    + faq(home_faq)
+)
+write("/", page("/", f"France IPTV : abonnement IPTV premium sans engagement | {B}",
+                 f"France IPTV : {CH} chaînes, {VOD} films et séries, essai gratuit 24 h sur WhatsApp. Abonnement IPTV pas cher, sans contrat ni renouvellement automatique.",
+                 home_body,
+                 ld=[{"@context": "https://schema.org", "@type": "Organization", "name": B, "url": BASE + "/"},
+                     {"@context": "https://schema.org", "@type": "WebSite", "name": B, "url": BASE + "/", "inLanguage": LANG},
+                     faq_ld(home_faq)]))
+
+# ================================================================ MEILLEUR IPTV  (seed: meilleur iptv)
+best_faq = [
+    ("Quel est le meilleur IPTV en France ?",
+     "Il n'existe pas de réponse unique : le meilleur IPTV est celui qui reste stable chez vous, aux heures de forte affluence, sur votre appareil. Le seul vrai test est l'essai : avec l'essai gratuit de 24&nbsp;h, vous vérifiez par vous-même avant de payer."),
+    ("Comment reconnaître un bon fournisseur IPTV ?",
+     "Un bon fournisseur IPTV propose un essai gratuit, affiche des prix clairs, ne vous engage pas dans un contrat, ne renouvelle pas l'abonnement sans votre accord et répond quand vous avez un problème."),
+    ("Quel est le meilleur abonnement IPTV : 3, 6 ou 12 mois ?",
+     f"Le prix par mois baisse avec la durée. Chez {B}, la formule {TIERS[0]} 12 mois revient à {money(p12['price']/12)} par mois, contre {money(p1['price'])} pour un seul mois." if p1 else
+     f"Le prix par mois baisse avec la durée. Chez {B}, la formule {TIERS[0]} 12 mois revient à {money(p12['price']/12)} par mois."),
+    ("Le meilleur IPTV est-il forcément le plus cher ?",
+     "Non. Un prix élevé ne garantit pas la stabilité, et un prix très bas sans essai ni contact est un signal d'alerte. Comparez sur les critères de cette page."),
+    ("Les meilleures offres IPTV proposent-elles un essai gratuit ?",
+     "C'est un bon indicateur. Un fournisseur sûr de sa qualité vous laisse tester. Notre essai dure 24&nbsp;h, sans carte bancaire."),
+]
+crit = [
+    ("Stabilité", "Pas de coupures aux heures de pointe ni pendant les matchs", f"Disponibilité annoncée de {UP}, vérifiable pendant l'essai"),
+    ("Catalogue", "Nombre de chaînes et de films et séries", f"{CH} chaînes, {VOD} films et séries"),
+    ("Qualité d'image", "HD et 4K selon votre téléviseur", f"Formule {TIERS[-1]} pour la 4K"),
+    ("Essai gratuit", "Pouvoir tester avant de payer", "24 h, sans carte bancaire, sur WhatsApp"),
+    ("Engagement", "Pas de contrat, pas de renouvellement automatique", "Paiement unique, sans renouvellement automatique"),
+    ("Prix", "Prix clairs, prix par mois visible", f"Dès {money(MIN_PRICE)}, 12 mois à {money(p12['price'])}"),
+    ("Contact", "Un vrai moyen de joindre le service", "WhatsApp"),
+    ("Appareils", "Smart TV, box Android, Fire TV Stick, mobile, PC", "Tous ces appareils, avec un guide d'installation"),
+]
+crit_rows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in crit)
+best_body = (
+    hero("auditorium", "Spectateurs assis dans une salle sombre devant un écran, pour comparer les meilleurs IPTV",
+         "Meilleur IPTV en France : comment bien choisir en 2026",
+         "Quel est le meilleur IPTV ? Celui qui tient ses promesses chez vous. Voici les critères concrets pour comparer les meilleurs abonnements IPTV et choisir un fournisseur IPTV fiable.",
+         crumb="Meilleur IPTV France")
+    + f'''<section class="sec"><div class="wrap prose">
+<span class="kicker">Comparatif</span>
+<h2>Les critères du meilleur abonnement IPTV</h2>
+<p>Les classements « top IPTV » se ressemblent tous et changent souvent. Plutôt qu'une liste de noms, voici ce qu'il faut vérifier chez n'importe quel fournisseur IPTV en France. Ce sont ces critères qui séparent les meilleures IPTV France des offres décevantes.</p>
+</div><div class="wrap"><div class="tw" style="margin-top:22px"><table><thead><tr><th>Critère</th><th>Ce qu'il faut vérifier</th><th>{B}</th></tr></thead><tbody>{crit_rows}</tbody></table></div></div></section>'''
+    + f'''<section class="sec alt"><div class="wrap g2">
+<div class="ph">{img(I["servers"], "Baie de serveurs informatiques, base d'un fournisseur IPTV stable")}</div>
+<div class="prose"><span class="kicker">Stabilité</span><h2>Le premier critère : la stabilité</h2>
+<p>Le meilleur fournisseur IPTV n'est pas celui qui annonce le plus de chaînes, mais celui dont l'image ne se fige pas le soir d'un grand match. Le seul moyen de le savoir : tester aux heures où vous regardez vraiment la télévision.</p>
+<p>C'est pour cela que l'essai gratuit de 24&nbsp;h existe : vous testez le soir, sur votre connexion et votre appareil.</p></div>
+</div></section>'''
+    + f'''<section class="sec"><div class="wrap prose">
+<span class="kicker">Vigilance</span><h2>Les signaux d'alerte avant de payer</h2>
+<ul>
+<li>Aucun essai possible avant de payer.</li>
+<li>Une offre « à vie » ou un prix anormalement bas, sans contact joignable.</li>
+<li>Un renouvellement automatique caché dans les conditions.</li>
+<li>Aucune réponse quand vous posez une question avant d'acheter.</li>
+</ul>
+<p>Les meilleurs IPTV France pour 2026 sont ceux qui passent tous ces tests. Parmi les meilleures offres IPTV, retenez celles qui vous laissent essayer et ne vous engagent pas.</p>
+</div></section>'''
+    + pricing("Notre offre, critère par critère",
+              "Un abonnement IPTV 2026 clair : deux formules, plusieurs durées, aucun engagement.")
+    + trust() + devices("remote_tv", "Personne tenant une télécommande devant un téléviseur") + steps() + trial()
+    + reviews() + faq(best_faq)
+)
+write("/meilleur-iptv-france/", page("/meilleur-iptv-france/",
+      f"Meilleur IPTV France 2026 : critères et comparatif | {B}",
+      "Meilleur IPTV en France : les critères pour comparer les meilleurs abonnements IPTV en 2026 et choisir un fournisseur fiable. Essai gratuit 24 h.",
+      best_body, ld=[crumbs_ld("/meilleur-iptv-france/", "Meilleur IPTV France"), faq_ld(best_faq)], og_img="auditorium"))
+
+# ================================================================ TARIFS  (seed: abonnement iptv 12 mois)
+tar_faq = [
+    ("Combien coûte un abonnement IPTV 12 mois ?",
+     f"L'abonnement IPTV 12 mois coûte {money(p12['price'])} en {TIERS[0]} et {money(d12['price'])} en {TIERS[-1]}, en paiement unique, sans renouvellement automatique."),
+]
+if p1:
+    tar_faq.append(("Existe-t-il une IPTV 1 mois ?",
+                    f"Oui, la formule {TIERS[0]} 1 mois est à {money(p1['price'])}. C'est pratique pour commencer, mais le prix par mois est plus bas sur les durées longues."))
+tar_faq += [
+    ("Peut-on avoir un abonnement IPTV à vie ?",
+     "Nous ne proposons pas d'IPTV abonnement à vie. Notre durée la plus longue est de 12 mois, sans renouvellement automatique : vous restez libre."),
+    ("Peut-on acheter un abonnement IPTV 12 mois sur Amazon ?",
+     f"Les abonnements {B} se commandent uniquement sur WhatsApp, depuis les boutons de cette page."),
+    ("Abonnement Smart IPTV : faut-il payer l'application en plus ?",
+     "Smart IPTV est un lecteur : il ne fournit pas les chaînes. L'abonnement IPTV apporte le contenu, l'application sert à le lire. Certaines applications demandent leur propre activation auprès de leur éditeur ; voir notre <a href=\"/installation/\">guide d'installation</a>."),
+    ("Peut-on regarder sur plusieurs écrans ?",
+     "Oui, avec une formule multi-écrans de 12 mois : " + ", ".join("%s écrans à %s" % (k, money(v)) for k, v in sorted(MULTI.items(), key=lambda kv: int(kv[0]))) + "."),
+    ("IPTV France 4K : quelle formule choisir ?",
+     f"Pour la 4K, choisissez la formule {TIERS[-1]} : {', '.join('%s à %s' % (months_label(p['months']), money(p['price'])) for p in plans(TIERS[-1]))}."),
+    ("Une IPTV pas chère est-elle fiable ?",
+     "Le prix seul ne dit rien de la qualité. Testez avant d'acheter : notre essai gratuit dure 24&nbsp;h, sans carte bancaire."),
+]
+per_month_rows = "".join(
+    f"<tr><td><b>{p['name']}</b></td><td>{months_label(p['months'])}</td><td><b>{money(p['price'])}</b></td><td>{money(p['price']/p['months'])}</td></tr>"
+    for t in TIERS for p in plans(t))
+tar_body = (
+    hero("remote_hand", "Main tenant une télécommande noire pour choisir son abonnement IPTV 12 mois",
+         "Abonnement IPTV 12 mois et toutes nos formules",
+         f"Abonnement IPTV premium dès {money(MIN_PRICE)}, formule 12 mois à {money(p12['price'])}. Paiement unique, sans contrat, sans renouvellement automatique.",
+         crumb="Tarifs")
+    + pricing("Nos abonnements IPTV premium",
+              "Choisissez votre formule et votre durée. Le bouton ouvre WhatsApp avec un message déjà rempli pour la formule choisie.")
+    + multi_table()
+    + f'''<section class="sec"><div class="wrap">
+<span class="kicker">Calcul</span><h2>Pourquoi l'abonnement IPTV 12 mois est le moins cher</h2>
+<p class="lead">Un abonnement IPTV 12 mois pas cher, c'est d'abord un prix par mois plus bas. Comparez :</p>
+<div class="tw" style="margin-top:22px"><table><thead><tr><th>Formule</th><th>Durée</th><th>Prix</th><th>Prix par mois</th></tr></thead><tbody>{per_month_rows}</tbody></table></div>
+<p class="mut" style="margin-top:14px">Pour une IPTV avec abonnement court, la formule 1 mois permet de commencer ; pour un abonnement IPTV 12 mois en France au meilleur prix mensuel, la formule 12 mois reste la plus avantageuse.</p>
+</div></section>'''
+    + f'''<section class="sec alt"><div class="wrap g2">
+<div class="prose"><span class="kicker">4K</span><h2>IPTV France 4K : la formule {TIERS[-1]}</h2>
+<p>Vous avez un téléviseur 4K ? La formule {TIERS[-1]} est faite pour profiter de l'image en 4K sur les contenus disponibles dans cette qualité. Pour la 4K, prévoyez une connexion internet suffisante (voir notre <a href="/faq/">FAQ</a>).</p></div>
+<div class="ph">{img(I["remote_table"], "Télécommande posée devant un téléviseur, pour une IPTV en 4K")}</div>
+</div></section>'''
+    + trust() + steps() + devices() + reviews() + faq(tar_faq)
+)
+offers = [{"@type": "Offer", "name": "%s %s" % (p["name"], months_label(p["months"])), "price": "%.2f" % p["price"],
+           "priceCurrency": "EUR" if CUR == "€" else CUR, "availability": "https://schema.org/InStock",
+           "url": BASE + "/tarifs/"} for p in C["plans"]]
+write("/tarifs/", page("/tarifs/",
+      f"Abonnement IPTV 12 mois dès {money(MIN_12)} : tarifs | {B}",
+      f"Abonnement IPTV 12 mois à {money(p12['price'])}, formules {', '.join(TIERS)} dès {money(MIN_PRICE)}. IPTV pas cher, sans engagement, multi-écrans, essai gratuit 24 h.",
+      tar_body, ld=[crumbs_ld("/tarifs/", "Tarifs"),
+                    {"@context": "https://schema.org", "@type": "Product", "name": "Abonnement IPTV %s" % B, "brand": {"@type": "Brand", "name": B},
+                     "description": f"Abonnement IPTV : {CH} chaînes, {VOD} films et séries.",
+                     "offers": {"@type": "AggregateOffer", "lowPrice": "%.2f" % MIN_PRICE, "highPrice": "%.2f" % max(ALL_PRICES),
+                                "priceCurrency": "EUR" if CUR == "€" else CUR, "offerCount": len(offers), "offers": offers}},
+                    faq_ld(tar_faq)], og_img="remote_hand"))
+
+# ================================================================ INSTALLATION  (seed: Smart IPTV)
+inst_faq = [
+    ("Quelle est la meilleure application IPTV ?",
+     "Cela dépend de l'appareil : Smart IPTV ou IBO Player sur Smart TV Samsung et LG, TiviMate ou IPTV Smarters Pro sur box Android et Fire TV Stick, IPTV Smarters Pro sur iPhone et iPad, VLC sur ordinateur."),
+    ("Quel est le meilleur lecteur IPTV pour Android ?",
+     "Sur box Android et Android TV, TiviMate est très apprécié pour son guide des programmes ; IPTV Smarters Pro est plus simple à prendre en main. Les deux se trouvent sur Google Play."),
+    ("Smart IPTV est-elle gratuite ?",
+     "Smart IPTV propose une période d'essai, puis une activation payante directement auprès de son éditeur. Ce paiement concerne l'application, pas le contenu."),
+    ("Peut-on télécharger un lecteur IPTV gratuit sur Android ?",
+     "Oui, plusieurs lecteurs IPTV ont une version gratuite sur Google Play, comme IPTV Smarters Pro. Téléchargez toujours depuis la boutique officielle de votre appareil."),
+    ("Un boîtier IPTV sans abonnement permet-il de regarder les chaînes ?",
+     "Non. Un boîtier ou une application ne sont que des lecteurs. Sans abonnement IPTV, il n'y a rien à lire."),
+    ("Quel est le meilleur boîtier IPTV ?",
+     "Choisissez une box Android TV récente, compatible 4K si votre téléviseur l'est, avec un port Ethernet pour une connexion stable. Une clé Fire TV Stick est une alternative compacte."),
+    ("Qu'est-ce qu'un code IPTV ?",
+     "C'est l'ensemble de vos accès : identifiant, mot de passe et adresse du serveur, ou un lien M3U. Vous les recevez sur WhatsApp après la commande ou pour l'essai gratuit."),
+    ("Abonnement IPTV Smarters Pro : faut-il un abonnement dans l'application ?",
+     "IPTV Smarters Pro est un lecteur : vous y entrez simplement les identifiants de votre abonnement IPTV."),
+]
+apps_rows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in [
+    ("Smart TV Samsung / LG", "Smart IPTV, IBO Player", "Boutique d'applications du téléviseur"),
+    ("Box Android / Android TV", "TiviMate, IPTV Smarters Pro", "Google Play"),
+    ("Fire TV Stick (boîtier IPTV Amazon)", "TiviMate, IPTV Smarters Pro", "Amazon Appstore ou application Downloader"),
+    ("iPhone / iPad", "IPTV Smarters Pro", "App Store"),
+    ("Smartphone Android", "IPTV Smarters Pro", "Google Play"),
+    ("PC / Mac", "VLC", "Site officiel de VLC"),
+])
+inst_body = (
+    hero("remote_tv", "Personne tenant une télécommande devant un téléviseur pour installer Smart IPTV",
+         "Smart IPTV, lecteurs et box Android : le guide d'installation",
+         "Quelle application choisir, comment l'installer et où entrer vos identifiants. Le guide pour Smart TV, box Android, Fire TV Stick, mobile et ordinateur.",
+         crumb="Installation")
+    + f'''<section class="sec"><div class="wrap g2">
+<div class="prose"><span class="kicker">Smart IPTV</span><h2>Smart IPTV, c'est quoi ?</h2>
+<p>Smart IPTV est une application de lecture installée sur de nombreuses Smart TV Samsung et LG. Elle ne contient aucune chaîne : elle lit la liste que vous lui donnez.</p>
+<h3>Installer Smart IPTV sur votre téléviseur</h3>
+<ol><li>Ouvrez la boutique d'applications de votre Smart TV et installez Smart IPTV.</li>
+<li>Lancez l'application et notez l'adresse MAC affichée à l'écran.</li>
+<li>Sur le site officiel de l'application, indiquez cette adresse MAC et votre lien M3U.</li>
+<li>Redémarrez l'application : vos chaînes apparaissent.</li></ol></div>
+<div class="ph">{img(I["tv_cabinet"], "Téléviseur à écran plat sur un meuble, prêt pour l'application Smart IPTV")}</div>
+</div></section>'''
+    + f'''<section class="sec alt"><div class="wrap">
+<span class="kicker">Applications</span><h2>Les meilleurs lecteurs IPTV par appareil</h2>
+<p class="lead">Un lecteur IPTV (ou lecteur pour IPTV) est l'application qui affiche vos chaînes. Voici les meilleures applications IPTV selon votre appareil :</p>
+<div class="tw" style="margin-top:22px"><table><thead><tr><th>Appareil</th><th>Applications conseillées</th><th>Où la trouver</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
+<p class="note">Le lecteur et le contenu sont deux choses différentes : l'application lit, l'abonnement fournit les chaînes. Un boîtier IPTV sans abonnement ne donne accès à aucune chaîne.</p>
+</div></section>'''
+    + f'''<section class="sec"><div class="wrap g2">
+<div class="ph">{img(I["android"], "Homme tenant un smartphone Android pour installer une application IPTV")}</div>
+<div class="prose"><span class="kicker">Android</span><h2>Box Android et IPTV Android TV</h2>
+<p>Sur une box Android ou un téléviseur Android TV, installez votre application depuis Google Play. Les meilleures applications IPTV Android sont TiviMate, pour son guide des programmes, et IPTV Smarters Pro, pour sa simplicité.</p>
+<p>Les Freebox fonctionnant sous Android TV permettent aussi d'installer un lecteur depuis Google Play.</p>
+<h3>Fire TV Stick</h3>
+<p>Sur la clé d'Amazon, installez l'application depuis l'Appstore, ou utilisez l'application Downloader si votre lecteur n'y figure pas. Ouvrez ensuite le lecteur et entrez vos identifiants.</p></div>
+</div></section>'''
+    + f'''<section class="sec alt"><div class="wrap g2">
+<div class="prose"><span class="kicker">Accès</span><h2>Code IPTV : où entrer vos identifiants</h2>
+<p>Après la commande ou pour l'essai, vous recevez votre code IPTV sur WhatsApp : identifiant, mot de passe et adresse du serveur, ou un lien M3U.</p>
+<ul><li><b>Lien M3U</b> : à coller dans Smart IPTV, VLC ou un autre logiciel IPTV.</li>
+<li><b>Identifiant + mot de passe + serveur</b> : à entrer dans IPTV Smarters Pro, TiviMate ou IBO Player.</li></ul>
+<p>Besoin d'aide ? Envoyez-nous votre appareil et votre lecteur sur WhatsApp, nous vous guidons.</p>
+<div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">Aide à l'installation</a></div></div>
+<div class="ph">{img(I["phone_sil"], "Silhouette d'une personne tenant un smartphone pour recevoir son code IPTV")}</div>
+</div></section>'''
+    + f'''<section class="sec"><div class="wrap prose">
+<span class="kicker">Matériel</span><h2>Les meilleurs boîtiers IPTV : nos critères</h2>
+<ul><li>Android TV récent, pour accéder à Google Play et aux meilleurs lecteurs IPTV.</li>
+<li>Sortie 4K si votre téléviseur est 4K.</li>
+<li>Port Ethernet : une connexion filaire est plus stable que le Wi-Fi.</li>
+<li>Assez de mémoire pour que l'application reste fluide.</li></ul>
+</div></section>'''
+    + steps() + trust() + reviews() + faq(inst_faq)
+)
+write("/installation/", page("/installation/",
+      f"Smart IPTV et meilleures applications IPTV : installation | {B}",
+      "Installer Smart IPTV, choisir le meilleur lecteur IPTV (TiviMate, IPTV Smarters Pro, IBO Player, VLC), box Android, Fire TV Stick et code IPTV.",
+      inst_body, ld=[crumbs_ld("/installation/", "Installation"), faq_ld(inst_faq)], og_img="remote_tv"))
+
+# ================================================================ CHAINES  (seed: liste chaîne iptv)
+cat = [("Chaînes françaises", "Les chaînes généralistes et thématiques françaises."),
+       ("Sport", "Football et grandes compétitions en direct."),
+       ("Cinéma", "Chaînes de films, en plus du catalogue à la demande."),
+       ("Séries", "Chaînes de séries et séries à la demande."),
+       ("Information", "Chaînes d'info en continu."),
+       ("Jeunesse", "Programmes pour les enfants."),
+       ("Documentaires", "Nature, histoire, sciences."),
+       ("International", "Chaînes d'autres pays et en d'autres langues.")]
+cat_html = "".join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in cat)
+ch_faq = [
+    ("Où trouver la liste complète des chaînes IPTV ?",
+     f"Demandez-la sur WhatsApp : nous vous envoyons la liste des chaînes IPTV à jour. Pendant l'essai gratuit de 24&nbsp;h, vous la voyez aussi directement dans votre lecteur."),
+    ("Combien de chaînes contient l'abonnement ?",
+     f"L'abonnement donne accès à {CH} chaînes et à {VOD} films et séries."),
+    ("Qu'est-ce que l'EPG ?",
+     "L'EPG (guide électronique des programmes) affiche ce qui passe maintenant et ensuite sur chaque chaîne, directement dans votre lecteur IPTV."),
+    ("Qu'est-ce qu'une liste M3U IPTV ?",
+     "C'est un lien ou un fichier qui contient la liste de lecture IPTV : toutes les chaînes, prêtes à être lues par Smart IPTV, VLC ou un autre lecteur."),
+    ("Peut-on regarder le football avec l'IPTV ?",
+     "Les chaînes sport font partie du catalogue. Pendant l'essai gratuit, vérifiez que les chaînes qui vous intéressent y sont et que l'image reste fluide pendant un match."),
+]
+ch_body = (
+    hero("crowd", "Spectateurs regardant un match de football dans un stade, chaînes sport IPTV",
+         f"Liste chaîne IPTV : les chaînes de {B}",
+         f"{CH} chaînes classées par catégories, avec guide des programmes (EPG), plus {VOD} films et séries. Demandez la liste des chaînes IPTV complète sur WhatsApp.",
+         crumb="Chaînes", stats=True)
+    + f'''<section class="sec"><div class="wrap">
+<span class="kicker">Catégories</span><h2>La liste des chaînes IPTV par catégorie</h2>
+<p class="lead">La liste des chaînes IPTV est organisée par catégories dans votre lecteur, pour trouver rapidement ce que vous cherchez. Exemples de catégories :</p>
+<div class="g4" style="margin-top:22px">{cat_html}</div>
+<div class="btns"><a class="btn btn-wa" href="{WA_LIST}" target="_blank" rel="noopener">Recevoir la liste complète</a></div>
+</div></section>'''
+    + f'''<section class="sec alt"><div class="wrap g2">
+<div class="prose"><span class="kicker">Sport</span><h2>IPTV sport et football</h2>
+<p>Pour les fans d'IPTV sport, la stabilité compte plus que tout : un match ne se regarde pas en différé. Testez les chaînes de football pendant un vrai match grâce à l'essai gratuit de 24&nbsp;h.</p>
+<p>Pour l'IPTV football en 4K, choisissez la formule {TIERS[-1]}.</p></div>
+<div class="ph">{img(I["stadium"], "Match de football la nuit dans un stade, IPTV football en direct")}</div>
+</div></section>'''
+    + f'''<section class="sec"><div class="wrap g2">
+<div class="ph">{img(I["remote_tv"], "Personne avec une télécommande consultant le guide des programmes EPG")}</div>
+<div class="prose"><span class="kicker">EPG</span><h2>EPG : le guide des programmes</h2>
+<p>L'EPG affiche le programme en cours et à venir sur chaque chaîne. Il s'affiche dans les lecteurs qui le prennent en charge, comme TiviMate ou IPTV Smarters Pro.</p>
+<h3>Liste M3U et liste de lecture IPTV</h3>
+<p>Votre liste M3U IPTV est la liste de lecture qui contient toutes les chaînes. Vous la recevez avec vos accès, à coller dans votre lecteur : voir le <a href="/installation/">guide d'installation</a>.</p></div>
+</div></section>'''
+    + pricing() + trust() + steps() + reviews() + faq(ch_faq)
+)
+write("/chaines/", page("/chaines/",
+      f"Liste chaîne IPTV : {CH} chaînes, sport et EPG | {B}",
+      f"Liste chaîne IPTV : {CH} chaînes par catégories, IPTV sport et football, EPG, liste M3U et {VOD} films et séries. Liste complète sur WhatsApp.",
+      ch_body, ld=[crumbs_ld("/chaines/", "Chaînes"), faq_ld(ch_faq)], og_img="crowd"))
+
+# ================================================================ FAQ  (seed: iptv ne fonctionne plus)
+faq_items = [
+    ("Comment choisir un service IPTV stable avec une bonne qualité d'image en France ?",
+     "Testez-le avant de payer, le soir et pendant un match, sur votre propre connexion. Un essai gratuit est le meilleur moyen de juger la stabilité et la qualité d'image."),
+    ("Comment choisir un fournisseur IPTV garantissant une bonne fluidité en France ?",
+     "Vérifiez qu'il propose un essai, qu'il répond quand vous le contactez et qu'il n'impose ni contrat ni renouvellement automatique. Notre page <a href=\"/meilleur-iptv-france/\">meilleur IPTV France</a> détaille ces critères."),
+    ("Quelles caractéristiques techniques garantissent une IPTV stable ?",
+     "Des serveurs dimensionnés pour les heures de pointe côté fournisseur, et chez vous une connexion suffisante, de préférence en Ethernet, avec un lecteur IPTV à jour."),
+    ("Quels sont les critères pour un service IPTV fiable et sans interruption ?",
+     "Stabilité aux heures de pointe, prix clairs, essai gratuit, pas de renouvellement automatique et un contact qui répond."),
+    ("Quel est le meilleur serveur IPTV ?",
+     "Celui qui reste fluide chez vous aux heures où vous regardez. Le seul moyen de le savoir est de tester."),
+    ("Quel serveur pour IPTV ?",
+     "Vous n'avez pas de serveur à choisir : l'adresse du serveur fait partie des accès que nous vous envoyons. Vous l'entrez dans votre lecteur."),
+    ("Comment fonctionne un serveur IPTV ?",
+     "Le serveur IPTV reçoit les chaînes et les diffuse sur internet. Votre lecteur s'y connecte avec vos identifiants et affiche le flux."),
+    ("Comment fonctionne un système de diffusion de télévision via internet ?",
+     "Les chaînes sont envoyées sous forme de flux vidéo via internet (protocole IP) au lieu de passer par l'antenne, le satellite ou le câble. Une application les lit sur votre écran."),
+    ("Quelle connexion Internet faut-il pour regarder l'IPTV en HD ?",
+     "Comptez généralement au moins 10 Mbit/s par écran pour la HD, et environ 25 Mbit/s pour la 4K. Une connexion filaire est plus stable que le Wi-Fi."),
+    ("Quels équipements sont nécessaires pour recevoir la télévision par protocole IP ?",
+     "Une connexion internet, un appareil (Smart TV, box Android, Fire TV Stick, smartphone ou ordinateur), une application de lecture IPTV et un abonnement."),
+    ("Quel est le boîtier IPTV le plus performant ?",
+     "Une box Android TV récente, compatible 4K, avec port Ethernet et assez de mémoire. Voir nos critères dans le <a href=\"/installation/\">guide d'installation</a>."),
+    ("Quel est le meilleur serveur IPTV en France ?",
+     "Celui qui reste stable chez vous le soir et pendant les matchs. Testez-le pendant 24&nbsp;h avec notre essai gratuit."),
+    ("Quel est l'IPTV le plus complet ?",
+     f"Regardez le nombre de chaînes, le catalogue de films et séries et le guide des programmes. {B} propose {CH} chaînes et {VOD} films et séries."),
+    ("Quel est le meilleur abonnement IPTV en France ?",
+     "Celui qui passe vos tests pendant l'essai, à un prix clair et sans engagement. Comparez nos formules sur la <a href=\"/tarifs/\">page tarifs</a>."),
+    ("Quel est le meilleur abonnement IPTV pour box Android ?",
+     "Tout abonnement IPTV fonctionne sur box Android avec un bon lecteur comme TiviMate ou IPTV Smarters Pro. Choisissez la formule 4K si votre box et votre TV sont 4K."),
+    ("Faut-il un VPN pour IPTV ?",
+     "Un VPN n'est pas obligatoire. Il chiffre votre connexion ; selon votre fournisseur d'accès, il peut améliorer ou au contraire réduire la fluidité. Testez avec et sans."),
+    ("Qu'est-ce qu'un lien IPTV ou un lien M3U ?",
+     "Un lien IPTV (ou lien M3U) est l'adresse de votre liste de chaînes. Vous le collez dans votre lecteur. Ne partagez jamais vos liens IPTV : ils sont liés à votre abonnement."),
+]
+fix_steps = [
+    ("Redémarrez tout", "Éteignez la box internet, le téléviseur ou la box Android pendant 30 secondes, puis rallumez."),
+    ("Vérifiez votre connexion", "Faites un test de débit sur le même appareil. Passez en Ethernet si possible."),
+    ("Vérifiez vos accès", "Identifiant, mot de passe, adresse du serveur ou lien M3U : une seule faute de frappe bloque tout. Vérifiez aussi la date de fin de votre abonnement."),
+    ("Mettez à jour le lecteur", "Mettez à jour l'application, videz son cache, ou testez un autre lecteur IPTV."),
+    ("Testez avec et sans VPN", "Si vous utilisez un VPN, désactivez-le ; si vous n'en utilisez pas, l'essayer peut aider dans certains cas."),
+    ("Écrivez-nous", "Toujours bloqué ? Envoyez-nous votre appareil, votre lecteur et une photo du message d'erreur sur WhatsApp."),
+]
+fix_html = "".join(f'<div class="card"><div class="ico">{i+1}</div><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(fix_steps))
+faqp_body = (
+    hero("cables", "Câbles réseau branchés, diagnostic quand l'IPTV ne fonctionne plus",
+         "IPTV ne fonctionne plus : solutions et questions fréquentes",
+         "Image figée, écran noir, chaînes qui ne chargent plus ? Suivez ces étapes dans l'ordre, puis consultez les réponses aux questions les plus posées.",
+         crumb="FAQ", ctas=False)
+    + f'''<section class="sec"><div class="wrap">
+<span class="kicker">Dépannage</span><h2>Votre IPTV ne fonctionne plus ? 6 étapes</h2>
+<div class="g3" style="margin-top:22px">{fix_html}</div>
+<div class="btns"><a class="btn btn-wa" href="{WA_HELP}" target="_blank" rel="noopener">Obtenir de l'aide sur WhatsApp</a></div>
+</div></section>'''
+    + f'''<section class="sec alt"><div class="wrap g2">
+<div class="prose"><span class="kicker">Stabilité</span><h2>IPTV stable : ce qui compte</h2>
+<p>Une IPTV stable dépend de deux côtés : le serveur IPTV du fournisseur, qui doit tenir les heures de pointe, et votre installation (débit, Wi-Fi ou Ethernet, lecteur à jour).</p>
+<h3>Serveur IPTV, lien IPTV et VPN</h3>
+<p>L'adresse du serveur et votre lien M3U font partie des accès que nous vous envoyons. Un VPN pour IPTV reste facultatif : testez avec et sans pour voir ce qui fonctionne le mieux chez vous.</p></div>
+<div class="ph">{img(I["datacenter"], "Salle de serveurs avec câbles bleus, infrastructure d'un service IPTV stable")}</div>
+</div></section>'''
+    + faq(faq_items, "Toutes les questions fréquentes")
+    + trust() + steps() + trial() + reviews()
+)
+write("/faq/", page("/faq/",
+      f"IPTV ne fonctionne plus ? Solutions et FAQ | {B}",
+      "IPTV ne fonctionne plus : 6 étapes pour réparer. Serveur IPTV, lien M3U, VPN pour IPTV, IPTV stable, connexion nécessaire : toutes les réponses.",
+      faqp_body, ld=[crumbs_ld("/faq/", "FAQ"), faq_ld(faq_items)], og_img="cables"))
+
+# ================================================================ LEGAL (owner must complete)
+TODO = '<span style="color:var(--acc2)">[À compléter par le propriétaire]</span>'
+legal = {
+    "/mentions-legales/": ("Mentions légales", f'''<h2>Éditeur du site</h2><p>{B}<br>Raison sociale : {TODO}<br>Adresse : {TODO}<br>Contact : WhatsApp</p>
+<h2>Hébergement</h2><p>Vercel Inc. — {TODO}</p><h2>Propriété intellectuelle</h2><p>Les textes de ce site appartiennent à {B}. Photos : Unsplash.</p>'''),
+    "/cgv/": ("Conditions générales de vente", f'''<h2>Commande</h2><p>Les commandes se font sur WhatsApp. Les prix affichés sur le site sont ceux de <a href="/tarifs/">la page tarifs</a>.</p>
+<h2>Durée</h2><p>L'abonnement est valable pour la durée choisie. Il n'y a pas de renouvellement automatique.</p>
+<h2>Paiement</h2><p>Paiement unique. Moyens de paiement : {TODO}</p><h2>Autres conditions</h2><p>{TODO}</p>'''),
+    "/confidentialite/": ("Politique de confidentialité", f'''<h2>Données collectées</h2><p>Ce site ne contient pas de formulaire. Lorsque vous nous écrivez sur WhatsApp, nous utilisons votre numéro et vos messages uniquement pour traiter votre demande.</p>
+<h2>Vos droits</h2><p>Vous pouvez demander l'accès ou la suppression de vos données en nous écrivant. Détails : {TODO}</p>'''),
+    "/remboursement/": ("Politique de remboursement", f'''<h2>Essai avant achat</h2><p>Un essai gratuit de 24&nbsp;h, sans carte bancaire, est proposé avant tout achat.</p><h2>Conditions de remboursement</h2><p>{TODO}</p>'''),
+}
+for path, (name, content) in legal.items():
+    body = f'''<section class="sec" style="padding-top:110px"><div class="wrap prose"><nav class="crumb"><a href="/">Accueil</a> › {name}</nav><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{name}</h1>{content}</div></section>'''
+    write(path, page(path, f"{name} | {B}", f"{name} du site {B}.", body, ld=[crumbs_ld(path, name)]))
+
+# ================================================================ 404, sitemap, robots
+nf = page("/404", f"Page introuvable | {B}", "Page introuvable.",
+          '<section class="sec" style="padding-top:140px"><div class="wrap"><h1>Page introuvable</h1><p class="lead" style="margin-top:14px">Cette page n\'existe pas.</p><div class="btns"><a class="btn btn-p" href="/">Retour à l\'accueil</a></div></div></section>')
+nf = nf.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">')
+open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(nf)
+
+prio = {"/": "1.0", "/tarifs/": "0.9", "/meilleur-iptv-france/": "0.9", "/chaines/": "0.8", "/installation/": "0.8", "/faq/": "0.7"}
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for pth in PAGES:
+    sm.append(f"<url><loc>{BASE}{pth}</loc><lastmod>{TODAY}</lastmod><priority>{prio.get(pth, '0.3')}</priority></url>")
+sm.append("</urlset>")
+open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm) + "\n")
+open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+print("Built %d pages:" % len(PAGES), *PAGES, sep="\n  ")
