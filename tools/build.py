@@ -239,6 +239,31 @@ td b{color:var(--txt)}
 .wa-f svg{width:30px;height:30px;fill:#fff}
 """
 
+FX_CSS = r"""
+/* ===== animated homepage hero (.hero.fx) ===== */
+.hero.fx .wrap{padding-bottom:110px}
+.hero.fx>img{transform-origin:60% 45%;animation:kb 40s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+.hero.fx .fu{animation:fu .9s cubic-bezier(.2,.7,.2,1) both}
+.hero.fx .d0{animation-delay:.1s}.hero.fx .d1{animation-delay:.25s}.hero.fx .d2{animation-delay:.55s}.hero.fx .d3{animation-delay:.85s}.hero.fx .d4{animation-delay:1.15s}
+@keyframes fu{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.live{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:6px 13px 6px 11px;border-radius:999px;background:rgba(7,8,11,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:.74rem;font-weight:800;letter-spacing:.16em;color:#fff}
+.live i{position:relative;width:8px;height:8px;border-radius:50%;background:#ff2d2d}
+.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#ff2d2d;animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.75}to{transform:scale(3);opacity:0}}
+.hero.fx .stat b{font-variant-numeric:tabular-nums}
+.hero.fx .btn-wa{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(31,170,89,0),0 8px 24px -10px rgba(31,170,89,.6)}50%{box-shadow:0 0 0 7px rgba(31,170,89,.16),0 10px 34px -6px rgba(31,170,89,.85)}}
+.mq{position:absolute;left:0;right:0;bottom:0;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);background:rgba(7,8,11,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-t{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mq-t span{flex:none;padding:15px 0;font-family:Sora,Inter,sans-serif;font-weight:700;font-size:.92rem;letter-spacing:.06em;text-transform:uppercase;color:#d7dbe4;white-space:nowrap}
+.mq-t b{color:var(--acc);margin:0 22px;font-weight:800}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(max-width:600px){.hero.fx .wrap{padding-bottom:96px}.mq-t span{font-size:.8rem;padding:12px 0}.mq-t b{margin:0 14px}}
+@media(prefers-reduced-motion:reduce){.hero.fx>img,.hero.fx .fu,.hero.fx .btn-wa,.live i::after,.mq-t{animation:none!important}.hero.fx .fu{opacity:1;transform:none}}
+"""
+
+JS_COUNT = "(function(){var h=document.querySelector('.hero.fx');if(!h||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=h.querySelectorAll('[data-n]');e.forEach(function(x){x.textContent='0'+x.dataset.s});var io=new IntersectionObserver(function(en){if(!en[0].isIntersecting)return;io.disconnect();setTimeout(function(){var t0=performance.now(),D=1800;function f(t){var p=Math.min((t-t0)/D,1),k=1-Math.pow(1-p,3);e.forEach(function(x){x.textContent=Math.round(k*x.dataset.n)+x.dataset.s});if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)},1100)},{threshold:.25});io.observe(h)})();"
 JS = "document.querySelector('.burger').addEventListener('click',function(){var n=document.querySelector('.nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))});"
 
 WA_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82s.7-2 .95-2.27c.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>')
@@ -365,7 +390,28 @@ def crumbs_ld(path, name):
         {"@type": "ListItem", "position": 2, "name": name, "item": BASE + path}]}
 
 
-def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True):
+def cu(v):
+    """Wrap a stat value for the count-up: the final value stays in the HTML (no-JS / reduced motion)."""
+    import re
+    raw = v.replace("&nbsp;", "\u00a0")
+    m = re.match(r"(\d+)(.*)", raw)
+    if not m:
+        return "<b>%s</b>" % v
+    return '<b data-n="%s" data-s="%s">%s</b>' % (m.group(1), m.group(2), v)
+
+
+MARQUEE = ["Ligue 1", "Champions League", "Films", "Séries", "Sport", "News", "Kids"]
+
+
+def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=False):
+    if fx:
+        items = "".join("<span>%s<b>•</b></span>" % m for m in MARQUEE)
+        st = (f'<div class="stats fu d4"><div class="stat">{cu(CH)}<span>chaînes</span></div><div class="stat">{cu(VOD)}<span>films et séries</span></div>'
+              f'<div class="stat">{cu(UP)}<span>disponibilité</span></div><div class="stat">{cu("24&nbsp;h")}<span>essai gratuit</span></div></div>') if stats else ""
+        bt = f'''<div class="btns fu d3"><a class="btn btn-p" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
+        return (f'''<section class="hero fx">{img(I[pid], alt, eager=True)}<div class="wrap"><span class="live fu d0"><i></i>EN DIRECT</span>'''
+                f'''<h1 class="fu d1">{h1}</h1><p class="lead fu d2">{lead}</p>{bt}{st}</div>'''
+                f'''<div class="mq" aria-hidden="true"><div class="mq-t">{items}{items}{items}{items}</div></div></section>''')
     st = ""
     if stats:
         st = f'''<div class="stats"><div class="stat"><b>{CH}</b><span>chaînes</span></div><div class="stat"><b>{VOD}</b><span>films et séries</span></div><div class="stat"><b>{UP}</b><span>disponibilité</span></div><div class="stat"><b>24&nbsp;h</b><span>essai gratuit</span></div></div>'''
@@ -400,7 +446,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx"' in body else ""}</style>
 {lds}
 </head>
 <body>
@@ -419,7 +465,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
 </div></footer>
 <a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {esc(B)} sur WhatsApp">{WA_SVG}</a>
-<script>{JS}</script>
+<script>{JS}{JS_COUNT if 'class="hero fx"' in body else ""}</script>
 </body>
 </html>'''
 
@@ -459,7 +505,7 @@ home_body = (
     hero("home_hero", "Stade de football plein la nuit, match en direct en IPTV",
          "France IPTV : vos chaînes, films et séries sur tous vos écrans",
          f"{B} vous donne accès à {CH} chaînes et {VOD} films et séries, sans contrat ni renouvellement automatique. Testez gratuitement pendant 24&nbsp;h sur WhatsApp.",
-         small=False, stats=True)
+         small=False, stats=True, fx=True)
     + f'''<section class="sec"><div class="wrap g2">
 <div class="ph">{img(I["projector"], "Faisceau de projecteur dans une salle de cinéma vide, pour les films en streaming IPTV")}</div>
 <div><span class="kicker">Films et séries</span><h2>{VOD} films et séries à la demande</h2>
