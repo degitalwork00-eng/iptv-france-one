@@ -207,6 +207,8 @@ td b{color:var(--txt)}
 .dev span,.dev a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem}
 .dev a{color:var(--txt);text-decoration:none;transition:border-color .15s,background .15s}.dev a:hover{border-color:var(--acc2);background:var(--card2);text-decoration:none}
 .anchor{scroll-margin-top:84px}
+.dev a.dl{display:inline-flex;align-items:center;gap:8px}.dev a.dl small{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2)}
+.dev a.dl small::before{content:"↓ "}
 .ol{margin:12px 0 0 1.2em;color:var(--mut)}.ol li{margin:.45em 0;padding-left:4px}
 /* reviews */
 .rv{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--mut);background:rgba(255,255,255,.015);min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem}
@@ -973,10 +975,29 @@ DEV = [
          tip="Branchez l'ordinateur en Ethernet et mettez en pause les téléchargements en cours pour une image plus fluide.",
          img=None),
 ]
+# Official download sources only (checked 2026-11-30). Key: (player, device id) or player.
+# IPTV Smarters Pro: removed from Google Play; its official site could not be verified from here,
+# so Android sections get no link (never link the Google Play copycats). iOS = official "Smarters Player Lite" by WHMCS Smarters.
+APP_LINKS = {
+    "Smart IPTV": "https://siptv.app/",
+    "IBO Player": "https://iboplayer.com/",
+    "TiviMate": "https://play.google.com/store/apps/details?id=ar.tvplayer.tv",
+    "VLC": "https://www.videolan.org/vlc/",
+    ("IPTV Smarters Pro", "iphone-ipad"): "https://apps.apple.com/fr/app/smarters-player-lite/id1628995509",
+}
+
+
+def app_pill(app, dev_id):
+    url = APP_LINKS.get((app, dev_id)) or (APP_LINKS.get(app) if app != "IPTV Smarters Pro" else None)
+    if not url:
+        return "<span>%s</span>" % app
+    return '<a class="dl" href="%s" target="_blank" rel="noopener">%s <small>Télécharger</small></a>' % (url, app)
+
+
 dev_rows = "".join(f'<tr><td><b><a href="#{d["id"]}">{d["name"]}</a></b></td><td>{", ".join(d["apps"])}</td><td>{d["diff"]}</td></tr>' for d in DEV)
 dev_secs = []
 for i, d in enumerate(DEV):
-    chips = "".join("<span>%s</span>" % a for a in d["apps"])
+    chips = "".join(app_pill(a, d["id"]) for a in d["apps"])
     stp = "".join("<li>%s</li>" % x for x in d["steps"])
     inner = f'''<span class="kicker">Appareil {i+1} / {len(DEV)}</span><h2>{d["name"]}</h2>
 <p class="lead">{d["intro"]}</p>
@@ -1005,6 +1026,7 @@ app_body = (
 <span class="kicker">En résumé</span><h2>Quel lecteur IPTV pour quel appareil ?</h2>
 <p class="lead">Un lecteur IPTV, ou lecteur pour IPTV, est l'application qui affiche vos chaînes. Que vous ayez cherché « meilleur application IPTV », « meilleur appli IPTV » ou « meilleur app IPTV Android », la bonne réponse dépend d'abord de votre écran :</p>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th>Appareil</th><th>Lecteurs IPTV</th><th>Difficulté</th></tr></thead><tbody>{dev_rows}</tbody></table></div>
+<p class="note"><b>Important :</b> téléchargez vos lecteurs uniquement depuis les sources officielles indiquées sur cette page (site de l'éditeur, Google Play ou App Store) : des copies non officielles circulent sous les mêmes noms. Smart IPTV et IBO Player demandent une activation payante séparée, en plus de votre abonnement IPTV.</p>
 <p class="mut" style="margin-top:14px">Les étapes détaillées, lecteur par lecteur, sont dans notre <a href="/installation/">guide d'installation</a>.</p>
 </div></section>'''
     + "".join(dev_secs)
