@@ -505,6 +505,8 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <meta property="og:image" content="https://images.unsplash.com/photo-{I[og_img]}?w=1200&q=80">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07080b">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
