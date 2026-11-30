@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07080b;--bg2:#0c0e14;--card:#12151d;--card2:#171b25;--line:#242a39;--txt:#eef0f5;--mut:#a4abbb;--blue:#0055A4;--white:#FFFFFF;--red:#EF4135;--blue-t:#4C88BF;--blue-rgb:0,85,164;--red-rgb:239,65,53;--tricolore:linear-gradient(90deg,var(--blue) 0 33.34%,var(--white) 33.34% 66.67%,var(--red) 66.67% 100%);--acc:var(--red);--acc2:var(--blue-t);--ok:var(--blue-t);--r:18px}
+:root{--bg:#07080b;--bg2:#0c0e14;--card:#12151d;--card2:#171b25;--line:#242a39;--txt:#eef0f5;--mut:#a4abbb;--blue:#0055A4;--white:#FFFFFF;--red:#EF4135;--btn-red:#D92D20;--btn-red-rgb:217,45,32;--blue-t:#4C88BF;--blue-rgb:0,85,164;--red-rgb:239,65,53;--tricolore:linear-gradient(90deg,var(--blue) 0 33.34%,var(--white) 33.34% 66.67%,var(--red) 66.67% 100%);--acc:var(--red);--acc2:var(--blue-t);--ok:var(--blue-t);--r:18px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
@@ -40,10 +40,10 @@ p+p{margin-top:.8em}
 .mut{color:var(--mut)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.9em 1.4em;border-radius:999px;font-weight:700;border:1px solid transparent;transition:transform .15s,box-shadow .15s,background .15s;text-decoration:none!important;text-align:center}
 .btn:hover{transform:translateY(-2px)}
-.btn-p{background:var(--red);color:var(--white);box-shadow:0 10px 30px -10px rgba(var(--red-rgb),.65)}
+.btn-p{background:var(--btn-red);color:var(--white);box-shadow:0 10px 30px -10px rgba(var(--btn-red-rgb),.65)}
 .btn-s{background:var(--blue);color:var(--white);box-shadow:0 10px 30px -10px rgba(var(--blue-rgb),.8)}
 .btn-g{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--txt)}
-.btn-wa{background:var(--red);color:var(--white)}
+.btn-wa{background:var(--btn-red);color:var(--white)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 /* header */
 .hd{position:sticky;top:0;z-index:50;background:rgba(7,8,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -89,7 +89,7 @@ p+p{margin-top:.8em}
 .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column}
 .pc.hl{border-color:var(--blue);background:linear-gradient(180deg,rgba(var(--blue-rgb),.16),var(--card) 60%)}
-.pc .tag{position:absolute;top:-12px;left:22px;background:var(--red);color:var(--white);font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.pc .tag{position:absolute;top:-12px;left:22px;background:var(--btn-red);color:var(--white);font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
 .pc .dur{color:var(--mut);font-weight:600}
 .pc .amt{font-family:Sora,sans-serif;font-size:2.1rem;font-weight:800;margin:6px 0 2px}
 .pc .pm{color:var(--acc2);font-weight:600;font-size:.92rem}
@@ -107,7 +107,7 @@ td b{color:var(--txt)}
 /* steps */
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
-.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-family:Sora,sans-serif;margin-bottom:14px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--btn-red);color:#fff;font-weight:800;font-family:Sora,sans-serif;margin-bottom:14px}
 .step p{color:var(--mut)}
 @media(max-width:900px){.steps{grid-template-columns:1fr}}
 /* devices */
@@ -144,10 +144,10 @@ td b{color:var(--txt)}
 .ft{position:relative;padding:56px 0 30px;background:#05060a;margin-top:0}
 .ft::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tricolore)}
 .ft .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
-.ft h4{font-family:Sora,sans-serif;margin-bottom:12px}
+.ft h3{font-family:Sora,sans-serif;font-size:1rem;font-weight:700;line-height:1.65;letter-spacing:normal;margin:0 0 12px}
 .ft a{display:block;color:var(--mut);padding:3px 0}
 /* footer WhatsApp button: straight, normal button padding, WhatsApp green */
-.ft a.btn-ft{display:inline-flex;padding:.9em 1.4em;background:#25D366;color:#fff;transform:none;text-decoration:none}
+.ft a.btn-ft{display:inline-flex;padding:.9em 1.4em;background:#25D366;color:#052e16;font-weight:700;transform:none;text-decoration:none}
 .ft a.btn-ft:hover{transform:none;filter:brightness(1.06);text-decoration:none}
 .ft p{color:var(--mut);font-size:.93rem}
 .ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
@@ -290,8 +290,8 @@ td b{color:var(--txt)}
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="logo" href="/">IPTV France One<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : 22000+ chaînes, 50000+ films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
 <div class="btns"><a class="btn btn-ft" href="https://wa.me/212727866871?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20IPTV%20France%20One." target="_blank" rel="noopener">WhatsApp</a></div></div>
-<div><h4>Le site</h4><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a href="/appareils/">Appareils compatibles</a></div>
-<div><h4>Informations légales</h4><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions générales de vente</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/remboursement/">Politique de remboursement</a></div>
+<div><h3>Le site</h3><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a href="/appareils/">Appareils compatibles</a></div>
+<div><h3>Informations légales</h3><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions générales de vente</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/remboursement/">Politique de remboursement</a></div>
 </div>
 <div class="bar"><span>© 2026 IPTV France One</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité 99%</span></div>
 </div></footer>
