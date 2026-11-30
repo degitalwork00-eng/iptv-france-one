@@ -4,6 +4,9 @@ Static site generator for the IPTV site.
 Every brand / price / count / WhatsApp value comes from ../site-config.json.
 Change site-config.json, then run:  python3 tools/build.py
 Output: static HTML at the repo root (index.html + one folder per page).
+
+Live site (Vercel, auto-deploys from main): https://iptv-france-one.vercel.app
+(also stored as "live_url" in site-config.json; check it after every push)
 """
 import json, os, html, urllib.parse, datetime
 
