@@ -482,7 +482,7 @@ NO_NUMBER_PAGES = {"/mentions-legales/", "/confidentialite/", "/remboursement/"}
 
 
 def page(path, title, desc, body, ld=(), og_img="screen_room"):
-    wa_label = "WhatsApp" if path in NO_NUMBER_PAGES else "WhatsApp " + WA_DISPLAY
+    wa_label = "WhatsApp"  # footer button: no visible number on any page (link still goes to wa.me/<number>)
     nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{n}</a>' for u, n in NAV)
     fnav = "".join(f'<a href="{u}">{n}</a>' for u, n in NAV)
     flegal = "".join(f'<a href="{u}">{n}</a>' for u, n in LEGAL)
