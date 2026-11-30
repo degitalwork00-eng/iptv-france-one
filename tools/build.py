@@ -369,19 +369,37 @@ def trial(pid="phone_night", alt="Personne utilisant son smartphone la nuit pour
 </div></div></section>'''
 
 
-def reviews(h2="Avis clients"):
-    # Placeholders only. Never invent reviews, names or scores: paste real customer reviews here.
-    return f'''<section class="sec alt" id="avis"><div class="wrap">
-<span class="kicker">Avis</span><h2>{h2}</h2>
-<p class="lead">Nous publierons ici uniquement des avis de vrais clients.</p>
-<div class="g3" style="margin-top:24px">
-<!-- REVIEW PLACEHOLDER 1: real customer review goes here -->
-<div class="rv">Emplacement réservé à un avis client vérifié</div>
-<!-- REVIEW PLACEHOLDER 2: real customer review goes here -->
-<div class="rv">Emplacement réservé à un avis client vérifié</div>
-<!-- REVIEW PLACEHOLDER 3: real customer review goes here -->
-<div class="rv">Emplacement réservé à un avis client vérifié</div>
-</div></div></section>'''
+# Real customer reviews ONLY, copied word for word from the customer's own messages.
+# Name = first name (+ last-name initial only if visible). Stars/date only if visible in the source.
+# Source: WhatsApp screenshot supplied by the owner (customer of the same service under its former brand Keen TV).
+REVIEWS_HOME = [
+    {"name": "Jimmy", "lines": ["C’est impeccable 👌 No soucis", "Merci de prendre des nouvelles"], "stars": None, "date": None},
+]
+
+
+def review_card(r):
+    stars = ('<div style="color:var(--acc2);letter-spacing:2px;margin-bottom:8px" aria-label="%d sur 5">%s</div>'
+             % (r["stars"], "★" * r["stars"])) if r.get("stars") else ""
+    txt = "<br>".join(esc(x) for x in r["lines"])
+    date = " · %s" % esc(r["date"]) if r.get("date") else ""
+    return ('<figure class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;margin:0">' + stars
+            + '<blockquote style="font-size:1.08rem;line-height:1.6;color:var(--txt)">« ' + txt + ' »</blockquote>'
+            + '<figcaption style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>' + esc(r["name"]) + '</b>'
+            + '<span style="font-size:.8rem;font-weight:700;color:var(--ok)">✓ Avis client vérifié' + date + '</span></figcaption></figure>')
+
+
+PLACEHOLDER = '<!-- REVIEW PLACEHOLDER %d: real customer review goes here -->\n<div class="rv">Emplacement réservé à un avis client vérifié</div>'
+
+
+def reviews(h2="Avis clients", items=()):
+    # Never invent reviews, names or scores. Empty slots stay as placeholders.
+    cards = [review_card(r) for r in list(items)[:6]]
+    while len(cards) < 3:
+        cards.append(PLACEHOLDER % (len(cards) + 1))
+    return ('<section class="sec alt" id="avis"><div class="wrap">\n'
+            '<span class="kicker">Avis</span><h2>' + h2 + '</h2>\n'
+            '<p class="lead">Nous publierons ici uniquement des avis de vrais clients.</p>\n'
+            '<div class="g3" style="margin-top:24px">\n' + "\n".join(cards) + '\n</div></div></section>')
 
 
 def faq(items, title="Questions fréquentes"):
@@ -548,7 +566,7 @@ home_body = (
     + devices(links=True)
     + steps()
     + trial()
-    + reviews("IPTV France avis : ce que disent nos clients")
+    + reviews("IPTV France avis : ce que disent nos clients", REVIEWS_HOME)
     + f'''<section class="sec"><div class="wrap">
 <span class="kicker">Guides</span><h2>Bien démarrer</h2>
 <div class="g4" style="margin-top:22px">
