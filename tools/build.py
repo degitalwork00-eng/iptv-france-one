@@ -1090,7 +1090,7 @@ write("/appareils/", page("/appareils/",
 # ================================================================ LEGAL (owner must complete)
 TODO = '<span style="color:var(--acc2)">[À compléter par le propriétaire]</span>'
 legal = {
-    "/mentions-legales/": ("Mentions légales", f'''<h2>Éditeur du site</h2><p>{B}<br>Raison sociale : {TODO}<br>Adresse : {TODO}<br>Contact : WhatsApp</p>
+    "/mentions-legales/": ("Mentions légales", f'''<h2>Éditeur du site</h2><p>{B}<br>Raison sociale : {TODO}<br>Adresse : {esc(C["publisher_address"]) if C.get("publisher_address") else TODO}<br>Contact : WhatsApp</p>
 <h2>Hébergement</h2><p>Vercel Inc. — {TODO}</p><h2>Propriété intellectuelle</h2><p>Les textes de ce site appartiennent à {B}. Photos : Unsplash.</p>'''),
     "/cgv/": ("Conditions générales de vente", f'''<h2>Commande</h2><p>Les commandes se font sur WhatsApp. Les prix affichés sur le site sont ceux de <a href="/tarifs/">la page tarifs</a>.</p>
 <h2>Durée</h2><p>L'abonnement est valable pour la durée choisie. Il n'y a pas de renouvellement automatique.</p>
