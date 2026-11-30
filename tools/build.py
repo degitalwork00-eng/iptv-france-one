@@ -1013,14 +1013,19 @@ DEV = [
          img=None),
 ]
 # Official download sources only (checked 2026-11-30). Key: (player, device id) or player.
-# IPTV Smarters Pro: removed from Google Play; its official site could not be verified from here,
-# so Android sections get no link (never link the Google Play copycats). iOS = official "Smarters Player Lite" by WHMCS Smarters.
+# IPTV Smarters Pro: removed from Google Play in 2023 -> never link the Google Play copies, and not iptvsmarters.com (dead).
+# Android-type sections use the official download page getiptvsmarters.com/download (APK).
+# iOS = official "Smarters Player Lite" by WHMCS Smarters on the App Store.
 APP_LINKS = {
     "Smart IPTV": "https://siptv.app/",
     "IBO Player": "https://iboplayer.com/",
     "TiviMate": "https://play.google.com/store/apps/details?id=ar.tvplayer.tv",
     "VLC": "https://www.videolan.org/vlc/",
     ("IPTV Smarters Pro", "iphone-ipad"): "https://apps.apple.com/fr/app/smarters-player-lite/id1628995509",
+    ("IPTV Smarters Pro", "box-android"): "https://getiptvsmarters.com/download",
+    ("IPTV Smarters Pro", "android-tv"): "https://getiptvsmarters.com/download",
+    ("IPTV Smarters Pro", "fire-tv-stick"): "https://getiptvsmarters.com/download",
+    ("IPTV Smarters Pro", "smartphone-android"): "https://getiptvsmarters.com/download",
 }
 
 
