@@ -278,8 +278,9 @@ FX_CSS = r"""
 .hs-fig img{width:100%;height:100%;object-fit:cover;transform-origin:55% 50%;animation:kb 40s ease-in-out infinite alternate;will-change:transform}
 .live-f{position:absolute;top:16px;left:16px;margin:0;z-index:1}
 @media(max-width:1100px){.hero.split .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.hero.split .wrap.hs{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:44px;padding-bottom:96px}}
-@media(prefers-reduced-motion:reduce){.hs-fig img{animation:none!important}}
+@media(max-width:900px){.hero.split .wrap.hs{grid-template-columns:minmax(0,1fr);gap:0;padding-top:56px;padding-bottom:96px}.hero.split::after{display:none}.hero.split .hs-fig{position:absolute;inset:0;z-index:-1;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;animation:fadein 1s ease both}.hero.split .hs-fig img{object-position:center}.hero.split .hs-fig::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(7,8,11,.62) 0%,rgba(7,8,11,.72) 35%,rgba(7,8,11,.86) 65%,rgba(7,8,11,.96) 88%,var(--bg) 100%),radial-gradient(70% 45% at 0% 20%,rgba(var(--blue-rgb),.28),transparent 70%),radial-gradient(60% 40% at 100% 85%,rgba(var(--red-rgb),.18),transparent 70%)}.hero.split .live-f{left:auto;right:16px;top:14px;z-index:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hs-fig img,.hero.split .hs-fig{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.hero.fx>img,.hero.fx .fu,.hero.fx .btn-wa,.live i::after,.mq-t{animation:none!important}.hero.fx .fu{opacity:1;transform:none}}
 """
 
