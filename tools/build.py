@@ -83,6 +83,7 @@ def img(pid, alt, cls="", eager=False):
 # Real Unsplash photos, chosen by section topic (dark / cinematic mood)
 I = {
     "screen_room": "1688678004647-945d5aaf91c1",   # large screen in a dark room, people watching
+    "home_hero":   "1522778119026-d647f0596c20",   # packed football stadium at night (homepage hero)
     "projector":   "1762541693135-fb989de961e1",   # projector beams in an empty cinema
     "auditorium":  "1650475958723-e8d850c26f67",   # people sitting in a dark auditorium
     "stadium":     "1706675780107-7c43cc487928",   # football match in a stadium at night
@@ -455,7 +456,7 @@ home_faq = [
      "Les avis de nos clients seront publiés dans la section « Avis » de cette page. Nous n'y publions que des avis réels."),
 ]
 home_body = (
-    hero("screen_room", "Grand écran dans une pièce sombre devant lequel des spectateurs regardent la télévision IPTV",
+    hero("home_hero", "Stade de football plein la nuit, match en direct en IPTV",
          "France IPTV : vos chaînes, films et séries sur tous vos écrans",
          f"{B} vous donne accès à {CH} chaînes et {VOD} films et séries, sans contrat ni renouvellement automatique. Testez gratuitement pendant 24&nbsp;h sur WhatsApp.",
          small=False, stats=True)
