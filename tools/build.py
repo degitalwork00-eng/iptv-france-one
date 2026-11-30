@@ -244,6 +244,9 @@ td b{color:var(--txt)}
 .ft .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
 .ft h4{font-family:Sora,sans-serif;margin-bottom:12px}
 .ft a{display:block;color:var(--mut);padding:3px 0}
+/* footer WhatsApp button: straight, normal button padding, WhatsApp green */
+.ft a.btn-ft{display:inline-flex;padding:.9em 1.4em;background:#25D366;color:#fff;transform:none;text-decoration:none}
+.ft a.btn-ft:hover{transform:none;filter:brightness(1.06);text-decoration:none}
 .ft p{color:var(--mut);font-size:.93rem}
 .ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
 @media(max-width:800px){.ft .cols{grid-template-columns:1fr}}
@@ -517,7 +520,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 </main>
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="logo" href="/">{esc(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
-<div class="btns"><a class="btn btn-wa" href="{WA_INFO}" target="_blank" rel="noopener">{wa_label}</a></div></div>
+<div class="btns"><a class="btn btn-ft" href="{WA_INFO}" target="_blank" rel="noopener">{wa_label}</a></div></div>
 <div><h4>Le site</h4>{fnav}<a href="/appareils/">Appareils compatibles</a></div>
 <div><h4>Informations légales</h4>{flegal}</div>
 </div>
