@@ -83,7 +83,7 @@ def img(pid, alt, cls="", eager=False):
 # Real Unsplash photos, chosen by section topic (dark / cinematic mood)
 I = {
     "screen_room": "1688678004647-945d5aaf91c1",   # large screen in a dark room, people watching
-    "home_hero":   "1522778119026-d647f0596c20",   # packed football stadium at night (homepage hero)
+    "home_split":  "1461151304267-38535e780c79",   # modern living room, big TV (homepage split hero)
     "projector":   "1762541693135-fb989de961e1",   # projector beams in an empty cinema
     "auditorium":  "1650475958723-e8d850c26f67",   # people sitting in a dark auditorium
     "stadium":     "1706675780107-7c43cc487928",   # football match in a stadium at night
@@ -268,6 +268,18 @@ FX_CSS = r"""
 .mq-t b{color:var(--acc);margin:0 22px;font-weight:800}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(max-width:600px){.hero.fx .wrap{padding-bottom:96px}.mq-t span{font-size:.8rem;padding:12px 0}.mq-t b{margin:0 14px}}
+/* ----- split hero (text left, image right) ----- */
+.hero.split{min-height:0;display:block;overflow:hidden}
+.hero.split::after{background:radial-gradient(55% 60% at 8% 30%,rgba(var(--blue-rgb),.22),transparent 70%),radial-gradient(45% 55% at 95% 70%,rgba(var(--red-rgb),.14),transparent 70%)}
+.hero.split .wrap.hs{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:72px;padding-bottom:112px}
+.hero.split h1{font-size:clamp(2rem,4vw,3.25rem)}
+.hero.split .stats{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
+.hs-fig{position:relative;margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:var(--card);border:1px solid var(--line);box-shadow:0 40px 90px -30px rgba(0,0,0,.85),0 18px 40px -24px rgba(var(--blue-rgb),.55)}
+.hs-fig img{width:100%;height:100%;object-fit:cover;transform-origin:55% 50%;animation:kb 40s ease-in-out infinite alternate;will-change:transform}
+.live-f{position:absolute;top:16px;left:16px;margin:0;z-index:1}
+@media(max-width:1100px){.hero.split .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.hero.split .wrap.hs{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:44px;padding-bottom:96px}}
+@media(prefers-reduced-motion:reduce){.hs-fig img{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.hero.fx>img,.hero.fx .fu,.hero.fx .btn-wa,.live i::after,.mq-t{animation:none!important}.hero.fx .fu{opacity:1;transform:none}}
 """
 
@@ -444,9 +456,12 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
         st = (f'<div class="stats fu d4"><div class="stat">{cu(CH)}<span>chaînes</span></div><div class="stat">{cu(VOD)}<span>films et séries</span></div>'
               f'<div class="stat">{cu(UP)}<span>disponibilité</span></div><div class="stat">{cu("24&nbsp;h")}<span>essai gratuit</span></div></div>') if stats else ""
         bt = f'''<div class="btns fu d3"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
-        return (f'''<section class="hero fx">{img(I[pid], alt, eager=True)}<div class="wrap"><span class="live fu d0"><i></i>EN DIRECT</span>'''
-                f'''<h1 class="fu d1">{h1}</h1><p class="lead fu d2">{lead}</p>{bt}{st}</div>'''
-                f'''<div class="mq" aria-hidden="true"><div class="mq-t">{items}{items}{items}{items}</div></div></section>''')
+        return ('<section class="hero fx split"><div class="wrap hs">'
+                '<div class="hs-txt"><span class="live fu d0"><i></i>EN DIRECT</span>'
+                f'<h1 class="fu d1">{h1}</h1><p class="lead fu d2">{lead}</p>{bt}{st}</div>'
+                f'<figure class="hs-fig fu d2">{img(I[pid], alt, eager=True)}<span class="live live-f"><i></i>EN DIRECT</span></figure>'
+                '</div>'
+                f'<div class="mq" aria-hidden="true"><div class="mq-t">{items}{items}{items}{items}</div></div></section>')
     st = ""
     if stats:
         st = f'''<div class="stats"><div class="stat"><b>{CH}</b><span>chaînes</span></div><div class="stat"><b>{VOD}</b><span>films et séries</span></div><div class="stat"><b>{UP}</b><span>disponibilité</span></div><div class="stat"><b>24&nbsp;h</b><span>essai gratuit</span></div></div>'''
@@ -481,7 +496,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx"' in body else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}</style>
 {lds}
 </head>
 <body>
@@ -500,7 +515,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
 </div></footer>
 <a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {esc(B)} sur WhatsApp">{WA_SVG}</a>
-<script>{JS}{JS_COUNT if 'class="hero fx"' in body else ""}</script>
+<script>{JS}{JS_COUNT if 'class="hero fx' in body else ""}</script>
 </body>
 </html>'''
 
@@ -537,7 +552,7 @@ home_faq = [
      "Les avis de nos clients seront publiés dans la section « Avis » de cette page. Nous n'y publions que des avis réels."),
 ]
 home_body = (
-    hero("home_hero", "Stade de football plein la nuit, match en direct en IPTV",
+    hero("home_split", "Salon moderne avec grande télévision affichant des films et séries en IPTV",
          "France IPTV : vos chaînes, films et séries sur tous vos écrans",
          f"{B} vous donne accès à {CH} chaînes et {VOD} films et séries, sans contrat ni renouvellement automatique. Testez gratuitement pendant 24&nbsp;h sur WhatsApp.",
          small=False, stats=True, fx=True)
