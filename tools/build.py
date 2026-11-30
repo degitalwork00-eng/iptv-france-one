@@ -475,7 +475,7 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
     return f'''<section class="hero{' sm' if small else ''}">{img(I[pid], alt, eager=True)}<div class="wrap">{cr}<h1>{h1}</h1><p class="lead">{lead}</p>{bt}{st}</div></section>'''
 
 
-NO_NUMBER_PAGES = {"/mentions-legales/", "/confidentialite/"}  # pages where the WhatsApp number must not appear as text
+NO_NUMBER_PAGES = {"/mentions-legales/", "/confidentialite/", "/remboursement/"}  # pages where the WhatsApp number must not appear as text
 
 
 def page(path, title, desc, body, ld=(), og_img="screen_room"):
@@ -1101,7 +1101,7 @@ legal = {
 <h2>Durée</h2><p>L'abonnement est valable pour la durée choisie. Il n'y a pas de renouvellement automatique.</p>
 <h2>Paiement</h2><p>Paiement unique par carte bancaire via Stripe (Visa, Mastercard, Carte Bancaire (CB), American Express) ou via Taptap Send.</p><div class="dev" style="margin-top:12px" role="list" aria-label="Moyens de paiement acceptés"><span role="listitem">Visa</span><span role="listitem">Mastercard</span><span role="listitem">CB</span><span role="listitem">American Express</span><span role="listitem">Taptap Send</span></div><h2>Autres conditions</h2><p><b>Utilisation personnelle</b> : l'abonnement est destiné à un usage personnel. Les identifiants d'accès sont strictement personnels : le partage, la revente ou la redistribution de l'accès sont interdits et peuvent entraîner la suspension immédiate de l'abonnement, sans remboursement.</p><p><b>Qualité de service</b> : la qualité de l'image et la fluidité dépendent de la connexion Internet du client (10 Mbit/s minimum par écran en HD, 25 Mbit/s en 4K). Le fournisseur ne peut être tenu responsable des interruptions dues à la connexion du client, à son équipement ou à son fournisseur d'accès Internet.</p><p><b>Assistance</b> : le support client est disponible via WhatsApp.</p><p><b>Modification des conditions</b> : le fournisseur peut modifier les présentes conditions ; les clients en sont informés avant leur entrée en vigueur.</p>'''),
     "/confidentialite/": ("Politique de confidentialité", f'''<h2>Données collectées</h2><p>Ce site ne contient pas de formulaire. Lorsque vous nous écrivez sur WhatsApp, nous utilisons votre numéro et vos messages uniquement pour traiter votre demande.</p>'''),
-    "/remboursement/": ("Politique de remboursement", f'''<h2>Essai avant achat</h2><p>Un essai gratuit de 24&nbsp;h, sans carte bancaire, est proposé avant tout achat.</p><h2>Conditions de remboursement</h2><p>{TODO}</p>'''),
+    "/remboursement/": ("Politique de remboursement", f'''<h2>Essai avant achat</h2><p>Un essai gratuit de 24&nbsp;h, sans carte bancaire, est proposé avant tout achat.</p><h2>Conditions de remboursement</h2><p>Dans le mois suivant l'achat, vous pouvez demander le remboursement intégral de votre abonnement. Entre 1 et 2 mois après l'achat, le remboursement est de 50 % du montant payé. Au-delà de 2 mois, aucun remboursement n'est possible. Pour demander un remboursement, contactez-nous sur <a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a>.</p>'''),
 }
 for path, (name, content) in legal.items():
     body = f'''<section class="sec" style="padding-top:110px"><div class="wrap prose"><nav class="crumb"><a href="/">Accueil</a> › {name}</nav><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{name}</h1>{content}</div></section>'''
