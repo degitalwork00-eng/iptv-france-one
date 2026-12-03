@@ -2,9 +2,9 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.iptvfranceone.com" }],
-      "destination": "https://iptvfranceone.com/:path*",
+      "destination": "https://iptvfranceone.com/$1",
       "statusCode": 301
     }
   ]
