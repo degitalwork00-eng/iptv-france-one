@@ -23,6 +23,7 @@ UP = C["uptime"]
 CUR = C["currency"]
 WA = "".join(ch for ch in str(C["whatsapp"]) if ch.isdigit())
 WA_DISPLAY = C.get("whatsapp_display") or "+" + WA
+TAGLINE = (C.get("tagline") or "").strip()  # shown under the homepage H1 when not empty
 LANG = C.get("language", "fr")
 TODAY = datetime.date.today().isoformat()
 
@@ -277,6 +278,8 @@ FX_CSS = r"""
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(max-width:600px){.hero.fx .wrap{padding-bottom:96px}.mq-t span{font-size:.8rem;padding:12px 0}.mq-t b{margin:0 14px}}
 /* ----- split hero (text left, image right) ----- */
+.tagline{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(.98rem,1.6vw,1.12rem);letter-spacing:.01em;color:#dfe3ea}
+.tagline::before{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--tricolore)}
 .hero.split{min-height:0;display:block;overflow:hidden}
 .hero.split::after{background:radial-gradient(55% 60% at 8% 30%,rgba(var(--blue-rgb),.22),transparent 70%),radial-gradient(45% 55% at 95% 70%,rgba(var(--red-rgb),.14),transparent 70%)}
 .hero.split .wrap.hs{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:72px;padding-bottom:112px}
@@ -471,13 +474,14 @@ MARQUEE = ["Ligue 1", "Champions League", "Films", "Séries", "Sport", "News", "
 
 def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=False):
     if fx:
+        tag = ('<p class="tagline fu d1">%s</p>' % esc(TAGLINE)) if TAGLINE else ""
         items = "".join("<span>%s<b>•</b></span>" % m for m in MARQUEE)
         st = (f'<div class="stats fu d4"><div class="stat">{cu(CH)}<span>chaînes</span></div><div class="stat">{cu(VOD)}<span>films et séries</span></div>'
               f'<div class="stat">{cu(UP)}<span>disponibilité</span></div><div class="stat">{cu("24&nbsp;h")}<span>essai gratuit</span></div></div>') if stats else ""
         bt = f'''<div class="btns fu d3"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
         return ('<section class="hero fx split"><div class="wrap hs">'
                 '<div class="hs-txt"><span class="live fu d0"><i></i>EN DIRECT</span>'
-                f'<h1 class="fu d1">{h1}</h1><p class="lead fu d2">{lead}</p>{bt}{st}</div>'
+                f'<h1 class="fu d1">{h1}</h1>{tag}<p class="lead fu d2">{lead}</p>{bt}{st}</div>'
                 f'<figure class="hs-fig fu d2">{img(I[pid], alt, eager=True)}<span class="live live-f"><i></i>EN DIRECT</span></figure>'
                 '</div>'
                 f'<div class="mq" aria-hidden="true"><div class="mq-t">{items}{items}{items}{items}</div></div></section>')
