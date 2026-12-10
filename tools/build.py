@@ -398,6 +398,16 @@ def trial(pid="phone_night", alt="Personne utilisant son smartphone la nuit pour
 # Source: WhatsApp screenshot supplied by the owner (customer of the same service under its former brand Keen TV).
 REVIEWS_HOME = [
     {"name": "Jimmy", "lines": ["C’est impeccable 👌 No soucis", "Merci de prendre des nouvelles"], "stars": None, "date": None},
+    # Ahmad, Angeline, Oliver: owner's own customers (confirmed 2026-12-10; screenshots in English, faithful French translation).
+    # No photos, no stars, no dates; first names only, no last-name initial visible.
+    {"name": "Ahmad", "lines": ["Bonjour à tous, je voulais juste vous remercier pour le service IPTV que vous m’avez fourni.",
+                                "Une qualité incroyable, j’en profite vraiment.",
+                                "Je peux regarder toutes mes émissions préférées et le streaming est tellement fluide, j’apprécie."],
+     "stars": None, "date": None},
+    {"name": "Angeline", "lines": ["Maintenant je vois toutes les chaînes.",
+                                   "Le meilleur service, sans aucun doute, merci encore."], "stars": None, "date": None},
+    {"name": "Oliver", "lines": ["Ça marche bien.", "Merci beaucoup.", "Comme toujours, vous êtes les meilleurs."],
+     "stars": None, "date": None},
 ]
 
 
