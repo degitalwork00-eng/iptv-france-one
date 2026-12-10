@@ -428,9 +428,14 @@ def review_card(r):
 PLACEHOLDER = '<!-- REVIEW PLACEHOLDER %d: real customer review goes here -->\n<div class="rv">Emplacement réservé à un avis client vérifié</div>'
 
 
-def reviews(h2="Avis clients", items=()):
+REVIEWS_SHOWN = 3  # number of review cards shown on every page (first N of REVIEWS_HOME)
+
+
+def reviews(h2="Avis clients", items=None):
+    if items is None:
+        items = REVIEWS_HOME  # same real reviews on every page
     # Never invent reviews, names or scores. Empty slots stay as placeholders.
-    cards = [review_card(r) for r in list(items)[:6]]
+    cards = [review_card(r) for r in list(items)[:REVIEWS_SHOWN]]
     while len(cards) < 3:
         cards.append(PLACEHOLDER % (len(cards) + 1))
     return ('<section class="sec alt" id="avis"><div class="wrap">\n'
