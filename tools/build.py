@@ -329,7 +329,19 @@ def price_card(p, note_best=False):
 <a class="btn {'btn-p' if note_best else 'btn-g'}" href="{wa_plan(p)}" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>'''
 
 
-def pricing(title="Nos formules IPTV", intro=None, h="h2"):
+# Shown right under the price cards (homepage + /tarifs/). Same facts as the CGV and the refund page.
+PAYMENT_LINE = "Paiement sécurisé par carte (Visa, Mastercard, CB, American Express via Stripe) ou Taptap Send."
+REFUND_LINE = 'Remboursement : 100% pendant le 1er mois, 50% pendant le 2e mois. <a href="/remboursement/">Voir les conditions</a>'
+
+
+def pay_info(refund=False):
+    lines = '<p style="margin:0">%s</p>' % PAYMENT_LINE
+    if refund:
+        lines += '<p style="margin:6px 0 0">%s</p>' % REFUND_LINE
+    return '<div class="mut" style="margin-top:22px;font-size:.95rem">%s</div>' % lines
+
+
+def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards=""):
     intro = intro or ("Deux formules, plusieurs durées. Le prix par mois est indiqué sous chaque offre : "
                       "plus la durée est longue, plus le mois revient moins cher.")
     out = [f'<section class="sec" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
@@ -339,6 +351,7 @@ def pricing(title="Nos formules IPTV", intro=None, h="h2"):
         out.append(f'<div class="tier-h"><h3>{t}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
         out += [price_card(p, p is best) for p in ps]
         out.append("</div>")
+    out.append(after_cards)
     out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
     out.append("</div></section>")
     return "".join(out)
@@ -598,7 +611,7 @@ home_body = (
 </div></section>'''
     + trust()
     + pricing("Abonnements IPTV pas chers, sans engagement",
-              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.")
+              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", after_cards=pay_info())
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Choisir</span><h2>{TIERS[0]} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
@@ -731,7 +744,7 @@ tar_body = (
          f"Abonnement IPTV premium dès {money(MIN_PRICE)}, formule 12 mois à {money(p12['price'])}. Paiement unique, sans contrat, sans renouvellement automatique.",
          crumb="Tarifs")
     + pricing("Nos abonnements IPTV premium",
-              "Choisir un abonnement premium IPTV, c'est choisir une formule et une durée. Le bouton ouvre WhatsApp avec un message déjà rempli pour la formule choisie.")
+              "Choisir un abonnement premium IPTV, c'est choisir une formule et une durée. Le bouton ouvre WhatsApp avec un message déjà rempli pour la formule choisie.", after_cards=pay_info(refund=True))
     + multi_table()
     + f'''<section class="sec"><div class="wrap">
 <span class="kicker">Calcul</span><h2>Pourquoi l'abonnement IPTV 12 mois est le moins cher</h2>
