@@ -354,6 +354,19 @@ FX_CSS = r"""
 @media(prefers-reduced-motion:reduce){.hero.fx>img,.hero.fx .fu,.hero.fx .btn-wa,.live i::after,.mq-t{animation:none!important}.hero.fx .fu{opacity:1;transform:none}}
 """
 
+GENRE_CSS = r"""
+.ggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.gimg{aspect-ratio:3/2;background:var(--card2)}
+.gimg img{width:100%;height:100%;object-fit:cover}
+.gbody{padding:16px 18px 18px}
+.gbody h3{margin-bottom:.3em}
+.gbody p{color:var(--mut);font-size:.95rem}
+.ctaband{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
+.ctaband p{color:var(--txt);font-size:1.05rem;font-weight:600;max-width:560px}
+@media(max-width:900px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ggrid{gap:10px}.gbody{padding:12px}.gbody h3{font-size:1rem}.gbody p{font-size:.86rem}}
+"""
 JS_COUNT = "(function(){var h=document.querySelector('.hero.fx');if(!h||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=h.querySelectorAll('[data-n]');e.forEach(function(x){x.textContent='0'+x.dataset.s});var io=new IntersectionObserver(function(en){if(!en[0].isIntersecting)return;io.disconnect();setTimeout(function(){var t0=performance.now(),D=1800;function f(t){var p=Math.min((t-t0)/D,1),k=1-Math.pow(1-p,3);e.forEach(function(x){x.textContent=Math.round(k*x.dataset.n)+x.dataset.s});if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)},1100)},{threshold:.25});io.observe(h)})();"
 JS = "document.querySelector('.burger').addEventListener('click',function(){var n=document.querySelector('.nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))});"
 
@@ -602,7 +615,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}</style>
 {lds}
 </head>
 <body>
@@ -976,7 +989,32 @@ cat = [("Chaînes françaises", "Les chaînes généralistes et thématiques fra
        ("Jeunesse", "Programmes pour les enfants."),
        ("Documentaires", "Nature, histoire, sciences."),
        ("International", "Chaînes d'autres pays et en d'autres langues.")]
-cat_html = "".join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in cat)
+# Genre photos (Pexels, free licence, verified by the owner). (id, height of the 1200px version, alt with page keyword)
+CAT_IMG = {
+    "Chaînes françaises": (5813753, 800, "Liste chaîne IPTV : un père et ses deux fils regardent la télévision sur le canapé du salon"),
+    "Sport": (4777979, 800, "Liste chaîne IPTV sport : match de football en direct sur téléviseur"),
+    "Cinéma": (7513460, 800, "Liste chaîne IPTV cinéma : salle obscure, public face au grand écran"),
+    "Séries": (9807277, 800, "Liste chaîne IPTV séries : amis installés sur un canapé devant la télévision le soir"),
+    "Information": (10464798, 800, "Liste chaîne IPTV info : journaliste au micro filmée par un caméraman en reportage"),
+    "Jeunesse": (4474021, 800, "Liste chaîne IPTV jeunesse : une mère et ses deux enfants applaudissent devant la télé"),
+    "Documentaires": (26926276, 824, "Liste chaîne IPTV documentaires : éléphant dans la savane au pied d’une montagne enneigée"),
+    "International": (12381329, 800, "Liste chaîne IPTV internationale : globe terrestre illuminé dans une salle sombre"),
+}
+
+
+def pexels(pid, w):
+    return "https://images.pexels.com/photos/%d/pexels-photo-%d.jpeg?auto=compress&cs=tinysrgb&w=%d" % (pid, pid, w)
+
+
+def genre_card(name, desc):
+    pid, h, alt = CAT_IMG[name]
+    srcset = ", ".join("%s %dw" % (pexels(pid, w), w) for w in (480, 800, 1200))
+    return ('<div class="gcard"><div class="gimg"><img src="%s" srcset="%s" '
+            'sizes="(max-width: 900px) 50vw, 270px" alt="%s" width="1200" height="%d" loading="lazy" decoding="async"></div>'
+            '<div class="gbody"><h3>%s</h3><p>%s</p></div></div>' % (pexels(pid, 1200), srcset, esc(alt), h, name, desc))
+
+
+cat_html = "".join(genre_card(a, b) for a, b in cat)
 ch_faq = [
     ("Où trouver la liste des chaines IPTV complète ?",
      f"Demandez-la sur WhatsApp : nous vous envoyons la liste des chaînes IPTV à jour. Pendant l'essai gratuit de 24&nbsp;h, vous la voyez aussi directement dans votre lecteur."),
@@ -999,7 +1037,7 @@ ch_body = (
     + f'''<section class="sec"><div class="wrap">
 <span class="kicker">Catégories</span><h2>La liste des chaines IPTV par catégorie</h2>
 <p class="lead">La liste des chaînes IPTV est organisée par catégories dans votre lecteur, pour trouver rapidement ce que vous cherchez. Exemples de catégories :</p>
-<div class="g4" style="margin-top:22px">{cat_html}</div>
+<div class="ggrid" style="margin-top:22px">{cat_html}</div>
 <p class="mut" style="margin-top:18px">Vous cherchez une « liste chaine IPTV » ou une « liste chaines IPTV » à jour ? Demandez-la sur WhatsApp : nous vous envoyons la liste IPTV en vigueur. Toutes ces catégories font partie de notre <a href="/">service IPTV France</a>.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_LIST}" target="_blank" rel="noopener">Recevoir la liste complète</a></div>
 </div></section>'''
@@ -1016,7 +1054,11 @@ ch_body = (
 <h3>Liste M3U et liste de lecture IPTV</h3>
 <p>Votre liste M3U IPTV, ou liste IPTV M3U, est la liste de lecture qui contient toutes les chaînes. Vous la recevez avec vos accès, à coller dans votre lecteur : voir le <a href="/installation/">guide d'installation</a>.</p></div>
 </div></section>'''
-    + pricing() + trust() + steps() + reviews() + faq(ch_faq)
+    + f'''<section class="sec"><div class="wrap"><div class="card ctaband">
+<p>Testez gratuitement pendant 24&nbsp;h, sans carte bancaire, puis choisissez votre formule.</p>
+<div class="btns" style="margin-top:0"><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a></div>
+</div></div></section>'''
+    + trust() + steps() + reviews() + faq(ch_faq)
 )
 write("/chaines/", page("/chaines/",
       f"Liste chaîne IPTV : {CH} chaînes, sport et EPG | {B}",
