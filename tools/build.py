@@ -105,6 +105,7 @@ ALT.update({
     ('/appareils/', 'android'): 'IPTV sur tous vos appareils : personne sur un canapé, télécommande en main',
     ('/appareils/', 'phone_sil'): 'IPTV sur tous vos appareils : télécommande pointée vers un téléviseur allumé',
     ('/faq/', 'cables'): 'Salle de cinéma comble devant l’écran : si votre IPTV ne fonctionne plus, voici les solutions',
+    ('/faq/', 'datacenter'): 'Box internet et câble Ethernet à vérifier quand votre IPTV ne fonctionne plus',
     ('/faq/', 'phone_night'): 'Public filmant un concert au smartphone : si votre IPTV ne fonctionne plus, testez notre essai',
 })
 
@@ -143,7 +144,7 @@ I = {
     "android": "1535103493571-33a69ff35a89",  # person on a sofa holding a remote
     "servers": "1577979749830-f1d742b96791",  # TV glowing in a dark purple-lit room (portrait, max 800)
     "cables": "1517604931442-7e0c8ed2963c",  # full cinema audience
-    "datacenter":  "1564457461758-8ff96e439e83",   # server room, blue cables
+    "datacenter":  "1606904825846-647eb07f5be2",   # home Wi-Fi router with ethernet cable (FAQ)
 }
 
 NAV = [
