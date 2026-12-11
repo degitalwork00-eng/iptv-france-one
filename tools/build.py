@@ -362,10 +362,12 @@ GENRE_CSS = r"""
 .gbody{padding:16px 18px 18px}
 .gbody h3{margin-bottom:.3em}
 .gbody p{color:var(--mut);font-size:.95rem}
-.ctaband{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
-.ctaband p{color:var(--txt);font-size:1.05rem;font-weight:600;max-width:560px}
 @media(max-width:900px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.ggrid{gap:10px}.gbody{padding:12px}.gbody h3{font-size:1rem}.gbody p{font-size:.86rem}}
+"""
+BAND_CSS = r"""
+.ctaband{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
+.ctaband p{color:var(--txt);font-size:1.05rem;font-weight:600;max-width:560px}
 """
 JS_COUNT = "(function(){var h=document.querySelector('.hero.fx');if(!h||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=h.querySelectorAll('[data-n]');e.forEach(function(x){x.textContent='0'+x.dataset.s});var io=new IntersectionObserver(function(en){if(!en[0].isIntersecting)return;io.disconnect();setTimeout(function(){var t0=performance.now(),D=1800;function f(t){var p=Math.min((t-t0)/D,1),k=1-Math.pow(1-p,3);e.forEach(function(x){x.textContent=Math.round(k*x.dataset.n)+x.dataset.s});if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)},1100)},{threshold:.25});io.observe(h)})();"
 JS = "document.querySelector('.burger').addEventListener('click',function(){var n=document.querySelector('.nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))});"
@@ -516,6 +518,16 @@ PLACEHOLDER = '<!-- REVIEW PLACEHOLDER %d: real customer review goes here -->\n<
 REVIEWS_SHOWN = 3  # number of review cards shown on every page (first N of REVIEWS_HOME)
 
 
+def ctaband(second=("Voir les tarifs", "/tarifs/")):
+    """Compact free-trial band: WhatsApp trial button (red) + one blue button."""
+    label, href = second
+    return ('<section class="sec"><div class="wrap"><div class="card ctaband">\n'
+            '<p>Testez gratuitement pendant 24&nbsp;h, sans carte bancaire, puis choisissez votre formule.</p>\n'
+            '<div class="btns" style="margin-top:0"><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">Essai gratuit 24 h</a>'
+            '<a class="btn btn-s" href="%s">%s</a></div>\n'
+            '</div></div></section>' % (WA_TRIAL, href, label))
+
+
 def reviews(h2="Avis clients", items=None):
     if items is None:
         items = REVIEWS_HOME  # same real reviews on every page
@@ -615,7 +627,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}</style>
 {lds}
 </head>
 <body>
@@ -741,6 +753,7 @@ home_body = (
 <a class="card" href="/faq/"><h3>IPTV ne fonctionne plus ?</h3><p>Les solutions aux problèmes courants.</p></a>
 </div></div></section>'''
     + faq(home_faq)
+    + ctaband()
 )
 write("/", page("/", f"France IPTV : abonnement IPTV premium sans engagement | {B}",
                  f"France IPTV : {CH} chaînes, {VOD} films et séries, essai gratuit 24 h sur WhatsApp. Abonnement IPTV pas cher, sans contrat ni renouvellement automatique.",
@@ -808,6 +821,7 @@ best_body = (
               "Un abonnement IPTV 2026 clair : deux formules, plusieurs durées, aucun engagement. Notre IPTV abonnement premium reste sans contrat, quelle que soit la durée. Comparez chaque <a href=\"/tarifs/\">formule d'abonnement IPTV</a> sur notre page tarifs.")
     + trust() + devices("remote_tv", "Personne tenant une télécommande devant un téléviseur") + steps() + trial()
     + reviews() + faq(best_faq)
+    + ctaband()
 )
 write("/meilleur-iptv-france/", page("/meilleur-iptv-france/",
       f"Meilleur IPTV France 2026 : critères et comparatif | {B}",
@@ -860,6 +874,7 @@ tar_body = (
 <div class="ph">{img(I["remote_table"], "Télécommande posée devant un téléviseur, pour une IPTV en 4K")}</div>
 </div></section>'''
     + trust() + steps() + devices() + reviews() + faq(tar_faq)
+    + ctaband(("Guide d'installation", "/installation/"))
 )
 offers = [{"@type": "Offer", "name": "%s %s" % (p["name"], months_label(p["months"])), "price": "%.2f" % p["price"],
            "priceCurrency": "EUR" if CUR == "€" else CUR, "availability": "https://schema.org/InStock",
@@ -973,6 +988,7 @@ inst_body = (
 <p>Pas encore abonné ? Découvrez notre <a href="/">IPTV France sans engagement</a>, avec essai gratuit de 24&nbsp;h.</p>
 </div></section>'''
     + steps() + trust() + reviews() + faq(inst_faq)
+    + ctaband()
 )
 write("/installation/", page("/installation/",
       "Installer IPTV en 2027 : guide Smart TV, Android, Fire TV",
@@ -1054,10 +1070,7 @@ ch_body = (
 <h3>Liste M3U et liste de lecture IPTV</h3>
 <p>Votre liste M3U IPTV, ou liste IPTV M3U, est la liste de lecture qui contient toutes les chaînes. Vous la recevez avec vos accès, à coller dans votre lecteur : voir le <a href="/installation/">guide d'installation</a>.</p></div>
 </div></section>'''
-    + f'''<section class="sec"><div class="wrap"><div class="card ctaband">
-<p>Testez gratuitement pendant 24&nbsp;h, sans carte bancaire, puis choisissez votre formule.</p>
-<div class="btns" style="margin-top:0"><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a></div>
-</div></div></section>'''
+    + ctaband()
     + trust() + steps() + reviews() + faq(ch_faq)
 )
 write("/chaines/", page("/chaines/",
@@ -1131,6 +1144,7 @@ faqp_body = (
 </div></section>'''
     + faq(faq_items, "Toutes les questions fréquentes")
     + trust() + steps() + trial() + reviews()
+    + ctaband()
 )
 write("/faq/", page("/faq/",
       f"IPTV ne fonctionne plus ? Solutions et FAQ | {B}",
@@ -1271,12 +1285,14 @@ app_body = (
 <p class="mut" style="margin-top:14px">Pour <a href="/installation/">installer IPTV pas à pas</a>, lecteur par lecteur, suivez notre guide d'installation.</p>
 </div></section>'''
     + "".join(dev_secs)
+    + trust() + steps()
     + f'''<section class="sec"><div class="wrap"><div class="cta">{img(I["phone_sil"], "Silhouette d'une personne tenant un smartphone pour commander sur WhatsApp", sizes="(max-width: 1200px) 100vw, 1160px")}
 <span class="kicker">Commander</span><h2>Votre appareil est dans la liste ?</h2>
 <p>Commandez sur WhatsApp en indiquant votre appareil : nous vous envoyons vos accès et vous aidons à choisir le bon lecteur.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_ORDER}" target="_blank" rel="noopener">Commander sur WhatsApp</a><a class="btn btn-g" href="/installation/">Guide d'installation</a><a class="btn btn-g" href="/tarifs/">Voir les tarifs</a></div>
 </div></div></section>'''
     + faq(app_faq)
+    + ctaband()
 )
 write("/appareils/", page("/appareils/",
       f"Sur tous vos écrans — appareils compatibles IPTV | {B}",
