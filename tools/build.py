@@ -64,6 +64,18 @@ def months_label(m):
     return "%d mois" % m
 
 
+def money_plain(v):
+    """Price with a normal space (for <title>)."""
+    return ("%.2f" % v).replace(".", ",") + " " + CUR
+
+
+def count_fr(v):
+    """'22000+' -> '22 000+' (French thousands separator, for <title>)."""
+    digits = "".join(c for c in str(v) if c.isdigit())
+    rest = str(v)[len(digits):] if str(v).startswith(digits) else ""
+    return "{:,}".format(int(digits)).replace(",", " ") + rest if digits else str(v)
+
+
 def wa(msg):
     return "https://wa.me/%s?text=%s" % (WA, urllib.parse.quote(msg))
 
@@ -755,7 +767,7 @@ home_body = (
     + faq(home_faq)
     + ctaband()
 )
-write("/", page("/", f"France IPTV : abonnement IPTV premium sans engagement | {B}",
+write("/", page("/", f"IPTV France : abonnement sans engagement | {B}",
                  f"France IPTV : {CH} chaînes, {VOD} films et séries, essai gratuit 24 h sur WhatsApp. Abonnement IPTV pas cher, sans contrat ni renouvellement automatique.",
                  home_body,
                  ld=[{"@context": "https://schema.org", "@type": "Organization", "name": B, "url": BASE + "/"},
@@ -824,7 +836,7 @@ best_body = (
     + ctaband()
 )
 write("/meilleur-iptv-france/", page("/meilleur-iptv-france/",
-      f"Meilleur IPTV France 2026 : critères et comparatif | {B}",
+      "Meilleur IPTV France 2027 : comparatif et critères",
       "Meilleur IPTV en France : les critères pour comparer les meilleurs abonnements IPTV en 2026 et choisir un fournisseur fiable. Essai gratuit 24 h.",
       best_body, ld=[crumbs_ld("/meilleur-iptv-france/", "Meilleur IPTV France"), faq_ld(best_faq)], og_img="auditorium"))
 
@@ -880,7 +892,7 @@ offers = [{"@type": "Offer", "name": "%s %s" % (p["name"], months_label(p["month
            "priceCurrency": "EUR" if CUR == "€" else CUR, "availability": "https://schema.org/InStock",
            "url": BASE + "/tarifs/"} for p in C["plans"]]
 write("/tarifs/", page("/tarifs/",
-      f"Abonnement IPTV 12 mois dès {money(MIN_12)} : tarifs | {B}",
+      f"Abonnement IPTV France 12 mois dès {money_plain(MIN_12)}",
       f"Abonnement IPTV 12 mois à {money(p12['price'])}, formules {', '.join(TIERS)} dès {money(MIN_PRICE)}. IPTV pas cher, sans engagement, multi-écrans, essai gratuit 24 h.",
       tar_body, ld=[crumbs_ld("/tarifs/", "Tarifs"),
                     {"@context": "https://schema.org", "@type": "Product", "name": "Abonnement IPTV %s" % B, "brand": {"@type": "Brand", "name": B},
@@ -1074,7 +1086,7 @@ ch_body = (
     + trust() + steps() + reviews() + faq(ch_faq)
 )
 write("/chaines/", page("/chaines/",
-      f"Liste chaîne IPTV : {CH} chaînes, sport et EPG | {B}",
+      f"Liste chaîne IPTV : {count_fr(CH)} chaînes et sport",
       f"Liste chaîne IPTV : {CH} chaînes par catégories, IPTV sport et football, EPG, liste M3U et {VOD} films et séries. Liste complète sur WhatsApp.",
       ch_body, ld=[crumbs_ld("/chaines/", "Chaînes"), faq_ld(ch_faq)], og_img="crowd"))
 
@@ -1295,7 +1307,7 @@ app_body = (
     + ctaband()
 )
 write("/appareils/", page("/appareils/",
-      f"Sur tous vos écrans — appareils compatibles IPTV | {B}",
+      "Appareils compatibles IPTV : TV, box, mobile, PC",
       "Smart TV Samsung et LG, box Android, Android TV, Fire TV Stick, iPhone, iPad, smartphone Android, PC et Mac : quel lecteur IPTV utiliser sur chaque appareil.",
       app_body, ld=[crumbs_ld("/appareils/", "Appareils compatibles"), faq_ld(app_faq)], og_img="screen_room"))
 
