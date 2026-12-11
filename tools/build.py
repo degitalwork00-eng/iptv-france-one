@@ -239,14 +239,16 @@ p+p{margin-top:.8em}
 .tier-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:34px 0 14px}
 .tier-h h3{font-size:1.35rem;margin:0}
 .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column}
-.pc.hl{border-color:var(--blue);background:linear-gradient(180deg,rgba(var(--blue-rgb),.16),var(--card) 60%)}
+.pricing-glass{background:radial-gradient(55% 45% at 12% 28%,rgba(var(--blue-rgb),.24),transparent 70%),radial-gradient(45% 40% at 92% 78%,rgba(var(--red-rgb),.14),transparent 70%)}
+.pc{position:relative;background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:30px 22px 22px;display:flex;flex-direction:column;box-shadow:0 24px 60px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.pc.hl{background:rgba(var(--blue-rgb),.18);border-color:rgba(76,136,191,.7);box-shadow:0 28px 70px -30px rgba(var(--blue-rgb),.75),inset 0 1px 0 rgba(255,255,255,.1)}
+@media(min-width:901px){.pc.hl{transform:translateY(-6px)}}
 .pc .tag{position:absolute;top:-12px;left:22px;background:var(--btn-red);color:var(--white);font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
 .pc .dur{color:var(--mut);font-weight:600}
-.pc .amt{font-family:Sora,sans-serif;font-size:2.1rem;font-weight:800;margin:6px 0 2px}
-.pc .pm{color:var(--acc2);font-weight:600;font-size:.92rem}
+.pc .amt{font-family:Sora,sans-serif;font-size:2.5rem;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+.pc .pm{color:#8ab8e6;font-weight:600;font-size:.92rem}
 .pc ul{list-style:none;margin:16px 0 20px;flex:1}
-.pc li{color:var(--mut);font-size:.93rem;padding:4px 0 4px 22px;position:relative}
+.pc li{color:#c9ced9;font-size:.93rem;padding:4px 0 4px 24px;position:relative}
 .pc li::before{content:"✓";position:absolute;left:0;color:var(--ok)}
 .pc .btn{width:100%}
 /* tables */
@@ -404,15 +406,19 @@ def trust():
 </div></div></section>'''
 
 
-def price_card(p, note_best=False):
+def tier_id(tier):
+    return "offres-" + "".join(c if c.isalnum() else "-" for c in tier.lower()).strip("-")
+
+
+def price_card(p, popular=False):
     pm = p["price"] / p["months"]
-    feats = ["1 écran", "%s chaînes" % CH, "%s films et séries" % VOD]
-    if "4K" in p["name"]:
-        feats.insert(1, "Qualité 4K")
-    feats += ["Sans renouvellement automatique"]
+    feats = ["%s chaînes" % count_fr(CH), "%s films et séries" % count_fr(VOD),
+             "Qualité 4K" if "4K" in p["name"] else "Qualité Full HD",
+             "Technologie anti-freeze", "1 écran", "Essai gratuit 24&nbsp;h", "Remboursement 100% le 1er mois"]
     li = "".join("<li>%s</li>" % f for f in feats)
-    tag = '<span class="tag">Meilleur prix / mois</span>' if note_best else ""
-    pmtxt = "soit %s / mois" % money(pm) if p["months"] > 1 else "paiement unique"
+    tag = '<span class="tag">Populaire</span>' if popular else ""
+    pmtxt = ("soit %s / mois" % money(pm)) if p["months"] > 1 else ("%s / mois" % money(pm))
+    note_best = popular
     return f'''<div class="pc{' hl' if note_best else ''}">{tag}
 <div class="dur">{p["name"]} · {months_label(p["months"])}</div>
 <div class="amt">{money(p["price"])}</div><div class="pm">{pmtxt}</div>
@@ -432,15 +438,18 @@ def pay_info(refund=False):
     return '<div class="mut" style="margin-top:22px;font-size:.95rem">%s</div>' % lines
 
 
-def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards=""):
+DIAMOND_BTN = ('<div class="btns" style="margin-top:22px"><a class="btn btn-s" href="/tarifs/#%s">Voir les offres %s</a></div>'
+               % (tier_id(TIERS[-1]), TIERS[-1]))
+
+
+def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers=None):
     intro = intro or ("Deux formules, plusieurs durées. Le prix par mois est indiqué sous chaque offre : "
                       "plus la durée est longue, plus le mois revient moins cher.")
-    out = [f'<section class="sec" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
-    for t in TIERS:
+    out = [f'<section class="sec pricing-glass" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
+    for t in (tiers or TIERS):
         ps = plans(t)
-        best = min(ps, key=lambda p: p["price"] / p["months"])
-        out.append(f'<div class="tier-h"><h3>{t}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
-        out += [price_card(p, p is best) for p in ps]
+        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{t}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
+        out += [price_card(p, p["name"] == TIERS[0] and p["months"] == 12) for p in ps]
         out.append("</div>")
     out.append(after_cards)
     out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
@@ -735,13 +744,13 @@ home_body = (
     + trust()
     + comparison()
     + pricing("Abonnements IPTV pas chers, sans engagement",
-              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", after_cards=pay_info())
+              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", tiers=[TIERS[0]], after_cards=DIAMOND_BTN + pay_info())
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Choisir</span><h2>{TIERS[0]} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
 <tr><td><b>Pour qui</b></td><td>Pour regarder chaînes, films et séries au meilleur prix</td><td>Pour profiter de la qualité 4K sur un téléviseur compatible</td></tr>
 <tr><td><b>Durées</b></td><td>{", ".join(months_label(p["months"]) for p in plans(TIERS[0]))}</td><td>{", ".join(months_label(p["months"]) for p in plans(TIERS[-1]))}</td></tr>
-<tr><td><b>12 mois</b></td><td>{money(p12["price"])}</td><td>{money(d12["price"])}</td></tr>
+<tr><td><b>Prix</b></td><td><a href="/tarifs/#{tier_id(TIERS[0])}">Voir les prix {TIERS[0]}</a></td><td><a href="/tarifs/#{tier_id(TIERS[-1])}">Voir les prix {TIERS[-1]}</a></td></tr>
 <tr><td><b>Essai gratuit 24 h</b></td><td>Oui</td><td>Oui</td></tr>
 </tbody></table></div>
 <p class="mut" style="margin-top:14px">Vous hésitez ? Notre page <a href="/meilleur-iptv-france/">meilleure IPTV France</a> détaille les critères pour bien choisir.</p>

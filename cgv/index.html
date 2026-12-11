@@ -87,14 +87,16 @@ p+p{margin-top:.8em}
 .tier-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:34px 0 14px}
 .tier-h h3{font-size:1.35rem;margin:0}
 .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column}
-.pc.hl{border-color:var(--blue);background:linear-gradient(180deg,rgba(var(--blue-rgb),.16),var(--card) 60%)}
+.pricing-glass{background:radial-gradient(55% 45% at 12% 28%,rgba(var(--blue-rgb),.24),transparent 70%),radial-gradient(45% 40% at 92% 78%,rgba(var(--red-rgb),.14),transparent 70%)}
+.pc{position:relative;background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:30px 22px 22px;display:flex;flex-direction:column;box-shadow:0 24px 60px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.pc.hl{background:rgba(var(--blue-rgb),.18);border-color:rgba(76,136,191,.7);box-shadow:0 28px 70px -30px rgba(var(--blue-rgb),.75),inset 0 1px 0 rgba(255,255,255,.1)}
+@media(min-width:901px){.pc.hl{transform:translateY(-6px)}}
 .pc .tag{position:absolute;top:-12px;left:22px;background:var(--btn-red);color:var(--white);font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
 .pc .dur{color:var(--mut);font-weight:600}
-.pc .amt{font-family:Sora,sans-serif;font-size:2.1rem;font-weight:800;margin:6px 0 2px}
-.pc .pm{color:var(--acc2);font-weight:600;font-size:.92rem}
+.pc .amt{font-family:Sora,sans-serif;font-size:2.5rem;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+.pc .pm{color:#8ab8e6;font-weight:600;font-size:.92rem}
 .pc ul{list-style:none;margin:16px 0 20px;flex:1}
-.pc li{color:var(--mut);font-size:.93rem;padding:4px 0 4px 22px;position:relative}
+.pc li{color:#c9ced9;font-size:.93rem;padding:4px 0 4px 24px;position:relative}
 .pc li::before{content:"✓";position:absolute;left:0;color:var(--ok)}
 .pc .btn{width:100%}
 /* tables */
