@@ -79,30 +79,70 @@ WA_LIST = wa("Bonjour, pouvez-vous m'envoyer la liste complète des chaînes de 
 WA_HELP = wa("Bonjour, mon IPTV ne fonctionne plus. Mon appareil et mon lecteur : ")
 
 
-def img(pid, alt, cls="", eager=False):
-    src = "https://images.unsplash.com/photo-%s?w=1200&q=80" % pid
-    return ('<img src="%s" alt="%s" width="1200" height="800"%s%s>'
-            % (src, esc(alt), ' class="%s"' % cls if cls else "",
-               ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'))
+CAP_800 = {"1679840861056-75a41a01fe88", "1577979749830-f1d742b96791"}  # heavy at 1200 -> max 800
+CUR_PAGE = None   # set before each page body is built (used for page-specific alt texts)
+ALT = {}          # (page, image key) -> alt text containing that page's primary keyword
+SIZES_DEFAULT = "(max-width: 900px) 100vw, 560px"
+ALT.update({
+    ('/', 'projector'): 'France IPTV : grand écran mural allumé dans un salon sombre, idéal pour films et séries',
+    ('/', 'stadium'): 'France IPTV : une mère et ses deux filles rient devant l’écran avec du pop-corn',
+    ('/', 'tv_cabinet'): 'France IPTV : salon moderne avec grand canapé gris et écran pour toute la famille',
+    ('/', 'phone_night'): 'France IPTV : public d’un concert levant son smartphone sous les projecteurs',
+    ('/meilleur-iptv-france/', 'auditorium'): 'Couple sur un canapé avec un bol de pop-corn, devant le meilleur IPTV pour leurs soirées télé',
+    ('/meilleur-iptv-france/', 'servers'): 'Téléviseur allumé dans une pièce sombre aux lumières violettes : le meilleur IPTV reste stable',
+    ('/meilleur-iptv-france/', 'phone_night'): 'Public d’un concert filmant au smartphone : testez le meilleur IPTV gratuitement pendant 24 h',
+    ('/tarifs/', 'remote_hand'): 'Femme allongée avec un bol de pop-corn et une télécommande, grâce à son abonnement IPTV 12 mois',
+    ('/tarifs/', 'tv_cabinet'): 'Salon moderne avec canapé gris et grand écran, idéal pour un abonnement IPTV 12 mois',
+    ('/chaines/', 'crowd'): 'Liste chaîne IPTV : match de football de nuit sous les projecteurs d’un stade',
+    ('/chaines/', 'stadium'): 'Liste chaîne IPTV : une mère et ses filles rient devant l’écran avec du pop-corn',
+    ('/installation/', 'tv_cabinet'): 'Salon moderne avec canapé gris et grand écran, prêt pour l’application Smart IPTV',
+    ('/installation/', 'android'): 'Personne sur un canapé, télécommande en main, pour lancer Smart IPTV ou un lecteur Android',
+    ('/installation/', 'phone_sil'): 'Télécommande pointée vers un téléviseur allumé pour saisir son code dans Smart IPTV',
+    ('/appareils/', 'screen_room'): 'IPTV sur tous vos appareils : un stade de football plein, à suivre en direct où que vous soyez',
+    ('/appareils/', 'tv_cabinet'): 'IPTV sur tous vos appareils : salon moderne avec grand écran, comme une Smart TV Samsung',
+    ('/appareils/', 'remote_hand'): 'IPTV sur tous vos appareils : femme détendue avec pop-corn et télécommande devant sa Smart TV',
+    ('/appareils/', 'phone_night'): 'IPTV sur tous vos appareils : smartphone levé pendant un concert, comme sur iPhone ou iPad',
+    ('/appareils/', 'android'): 'IPTV sur tous vos appareils : personne sur un canapé, télécommande en main',
+    ('/appareils/', 'phone_sil'): 'IPTV sur tous vos appareils : télécommande pointée vers un téléviseur allumé',
+    ('/faq/', 'cables'): 'Salle de cinéma comble devant l’écran : si votre IPTV ne fonctionne plus, voici les solutions',
+    ('/faq/', 'phone_night'): 'Public filmant un concert au smartphone : si votre IPTV ne fonctionne plus, testez notre essai',
+})
+
+
+def unsplash(pid, w, h=None):
+    h = h or round(w * 2 / 3)
+    return "https://images.unsplash.com/photo-%s?w=%d&h=%d&q=80&auto=format&fit=crop" % (pid, w, h)
+
+
+def img(pid, alt, cls="", eager=False, sizes=SIZES_DEFAULT):
+    key = next((k for k, v in I.items() if v == pid), None)
+    alt = ALT.get((CUR_PAGE, key), alt)
+    widths = [480, 800] if pid in CAP_800 else [480, 800, 1200]
+    w = widths[-1]
+    srcset = ", ".join("%s %dw" % (unsplash(pid, x), x) for x in widths)
+    load = ' loading="eager" fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'
+    return ('<img src="%s" srcset="%s" sizes="%s" alt="%s" width="%d" height="%d"%s%s>'
+            % (unsplash(pid, w), srcset, sizes, esc(alt), w, round(w * 2 / 3),
+               ' class="%s"' % cls if cls else "", load))
 
 
 # Real Unsplash photos, chosen by section topic (dark / cinematic mood)
 I = {
-    "screen_room": "1688678004647-945d5aaf91c1",   # large screen in a dark room, people watching
+    "screen_room": "1522778119026-d647f0596c20",  # packed football stadium
     "home_split":  "1461151304267-38535e780c79",   # modern living room, big TV (homepage split hero)
-    "projector":   "1762541693135-fb989de961e1",   # projector beams in an empty cinema
-    "auditorium":  "1650475958723-e8d850c26f67",   # people sitting in a dark auditorium
-    "stadium":     "1706675780107-7c43cc487928",   # football match in a stadium at night
-    "crowd":       "1629217855633-79a6925d6c47",   # people watching a football game in a stadium
+    "projector": "1679840861056-75a41a01fe88",  # dark lounge with a large wall screen (portrait, max 800)
+    "auditorium": "1555041469-10ba46e6c62e",  # couple on a sofa with a bowl of popcorn
+    "stadium": "1665827491450-c6f329f2285c",  # mother and two daughters laughing, popcorn, projector
+    "crowd": "1431324155629-1a6deb1dec8d",  # football match at night under a floodlight
     "remote_tv":   "1649731929606-cb8a84d7006e",   # person holding a remote in front of a TV
-    "remote_hand": "1584905066893-7d5c142ba4e1",   # hand holding a black remote
+    "remote_hand": "1521967906867-14ec9d64bee8",  # woman lying down with popcorn and a remote
     "remote_table":"1538131587570-641359811581",   # remote control in front of a television
-    "tv_cabinet":  "1646861039459-fd9e3aabf3fb",   # flat screen TV on a cabinet
-    "phone_night": "1510717029971-27681a0e9da9",   # person holding a smartphone at night
-    "phone_sil":   "1423784346385-c1d4dac9893a",   # silhouette holding a smartphone
-    "android":     "1576176243977-7c62b6472a31",   # man holding an Android smartphone
-    "servers":     "1695668548342-c0c1ad479aee",   # rack of servers
-    "cables":      "1558494949-ef010cbdcc31",      # network cables
+    "tv_cabinet": "1789381565458-73e4c3a76c18",  # bright modern living room, big grey sofa, screen
+    "phone_night": "1501281668745-f7f57925c3b4",  # concert crowd, smartphone raised under stage lights
+    "phone_sil": "1560169897-fc0cdbdfa4d5",  # hand pointing a remote at a lit TV
+    "android": "1535103493571-33a69ff35a89",  # person on a sofa holding a remote
+    "servers": "1577979749830-f1d742b96791",  # TV glowing in a dark purple-lit room (portrait, max 800)
+    "cables": "1517604931442-7e0c8ed2963c",  # full cinema audience
     "datacenter":  "1564457461758-8ff96e439e83",   # server room, blue cables
 }
 
@@ -402,7 +442,7 @@ def steps():
 
 
 def trial(pid="phone_night", alt="Personne utilisant son smartphone la nuit pour demander un essai IPTV"):
-    return f'''<section class="sec"><div class="wrap"><div class="cta">{img(I[pid], alt)}
+    return f'''<section class="sec"><div class="wrap"><div class="cta">{img(I[pid], alt, sizes="(max-width: 1200px) 100vw, 1160px")}
 <span class="kicker">Essai gratuit</span><h2>Testez 24&nbsp;h gratuitement</h2>
 <p>Essai gratuit de 24&nbsp;h, sans carte bancaire. Envoyez-nous simplement votre type d'appareil sur WhatsApp et testez la qualité chez vous, sur votre connexion.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Demander mon essai 24 h</a></div>
@@ -500,7 +540,7 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
         return ('<section class="hero fx split"><div class="wrap hs">'
                 '<div class="hs-txt"><span class="live fu d0"><i></i>EN DIRECT</span>'
                 f'<h1 class="fu d1">{h1}</h1>{tag}<p class="lead fu d2">{lead}</p>{bt}{st}</div>'
-                f'<figure class="hs-fig fu d2">{img(I[pid], alt, eager=True)}<span class="live live-f"><i></i>EN DIRECT</span></figure>'
+                f'<figure class="hs-fig fu d2">{img(I[pid], alt, eager=True, sizes="(max-width: 900px) 100vw, 50vw")}<span class="live live-f"><i></i>EN DIRECT</span></figure>'
                 '</div>'
                 f'<div class="mq" aria-hidden="true"><div class="mq-t">{items}{items}{items}{items}</div></div></section>')
     st = ""
@@ -508,7 +548,7 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
         st = f'''<div class="stats"><div class="stat"><b>{CH}</b><span>chaînes</span></div><div class="stat"><b>{VOD}</b><span>films et séries</span></div><div class="stat"><b>{UP}</b><span>disponibilité</span></div><div class="stat"><b>24&nbsp;h</b><span>essai gratuit</span></div></div>'''
     cr = f'<nav class="crumb" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> › {crumb}</nav>' if crumb else ""
     bt = f'''<div class="btns"><a class="btn btn-s" href="{'#tarifs' if crumb == 'Tarifs' else '/tarifs/'}">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
-    return f'''<section class="hero{' sm' if small else ''}">{img(I[pid], alt, eager=True)}<div class="wrap">{cr}<h1>{h1}</h1><p class="lead">{lead}</p>{bt}{st}</div></section>'''
+    return f'''<section class="hero{' sm' if small else ''}">{img(I[pid], alt, eager=True, sizes="100vw")}<div class="wrap">{cr}<h1>{h1}</h1><p class="lead">{lead}</p>{bt}{st}</div></section>'''
 
 
 NO_NUMBER_PAGES = {"/mentions-legales/", "/confidentialite/", "/remboursement/"}  # pages where the WhatsApp number must not appear as text
@@ -535,7 +575,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="https://images.unsplash.com/photo-{I[og_img]}?w=1200&q=80">
+<meta property="og:image" content="https://images.unsplash.com/photo-{I[og_img]}?w=1200&h=630&q=80&auto=format&fit=crop">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07080b">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -582,6 +622,7 @@ d12 = plan(TIERS[-1], 12)
 p1 = plan(TIERS[0], 1)
 
 # ================================================================ HOME  (seed: France IPTV)
+CUR_PAGE = "/"
 home_faq = [
     (f"Qu'est-ce que {B} ?",
      f"{B} est un service France IPTV : vous regardez {CH} chaînes et {VOD} films et séries en streaming, via votre connexion internet, sur votre TV, votre box, votre smartphone ou votre ordinateur."),
@@ -650,6 +691,7 @@ write("/", page("/", f"France IPTV : abonnement IPTV premium sans engagement | {
                      faq_ld(home_faq)]))
 
 # ================================================================ MEILLEUR IPTV  (seed: meilleur iptv)
+CUR_PAGE = "/meilleur-iptv-france/"
 best_faq = [
     ("Quel est le meilleur IPTV en France ?",
      "Il n'existe pas de réponse unique : le meilleur IPTV est celui qui reste stable chez vous, aux heures de forte affluence, sur votre appareil. Le seul vrai test est l'essai : avec l'essai gratuit de 24&nbsp;h, vous vérifiez par vous-même avant de payer."),
@@ -714,6 +756,7 @@ write("/meilleur-iptv-france/", page("/meilleur-iptv-france/",
       best_body, ld=[crumbs_ld("/meilleur-iptv-france/", "Meilleur IPTV France"), faq_ld(best_faq)], og_img="auditorium"))
 
 # ================================================================ TARIFS  (seed: abonnement iptv 12 mois)
+CUR_PAGE = "/tarifs/"
 tar_faq = [
     ("IPTV abonnement 12 mois prix : combien faut-il compter ?",
      f"L'abonnement IPTV 12 mois coûte {money(p12['price'])} en {TIERS[0]} et {money(d12['price'])} en {TIERS[-1]}, en paiement unique, sans renouvellement automatique."),
@@ -773,6 +816,7 @@ write("/tarifs/", page("/tarifs/",
                     faq_ld(tar_faq)], og_img="remote_hand"))
 
 # ================================================================ INSTALLATION  (seed: Smart IPTV)
+CUR_PAGE = "/installation/"
 inst_faq = [
     ("Quelle est la meilleure application IPTV ?",
      "Cela dépend de l'appareil : Smart IPTV ou IBO Player sur Smart TV Samsung et LG, TiviMate ou IPTV Smarters Pro sur box Android et Fire TV Stick, IPTV Smarters Pro sur iPhone et iPad, VLC sur ordinateur."),
@@ -877,6 +921,7 @@ write("/installation/", page("/installation/",
       inst_body, ld=[crumbs_ld("/installation/", "Installation"), faq_ld(inst_faq)], og_img="remote_tv"))
 
 # ================================================================ CHAINES  (seed: liste chaîne iptv)
+CUR_PAGE = "/chaines/"
 cat = [("Chaînes françaises", "Les chaînes généralistes et thématiques françaises."),
        ("Sport", "Football et grandes compétitions en direct."),
        ("Cinéma", "Chaînes de films, en plus du catalogue à la demande."),
@@ -933,6 +978,7 @@ write("/chaines/", page("/chaines/",
       ch_body, ld=[crumbs_ld("/chaines/", "Chaînes"), faq_ld(ch_faq)], og_img="crowd"))
 
 # ================================================================ FAQ  (seed: iptv ne fonctionne plus)
+CUR_PAGE = "/faq/"
 faq_items = [
     ("Comment choisir un service IPTV stable avec une bonne qualité d'image en France ?",
      "Testez-le avant de payer, le soir et pendant un match, sur votre propre connexion. Un essai gratuit est le meilleur moyen de juger la stabilité et la qualité d'image."),
@@ -1004,6 +1050,7 @@ write("/faq/", page("/faq/",
       faqp_body, ld=[crumbs_ld("/faq/", "FAQ"), faq_ld(faq_items)], og_img="cables"))
 
 # ================================================================ APPAREILS  (devices: which players work where)
+CUR_PAGE = "/appareils/"
 INST = '<a href="/installation/">guide d\'installation</a>'
 DEV = [
     dict(id="smart-tv-samsung", name="Smart TV Samsung", diff="Moyen",
@@ -1136,7 +1183,7 @@ app_body = (
 <p class="mut" style="margin-top:14px">Pour <a href="/installation/">installer IPTV pas à pas</a>, lecteur par lecteur, suivez notre guide d'installation.</p>
 </div></section>'''
     + "".join(dev_secs)
-    + f'''<section class="sec"><div class="wrap"><div class="cta">{img(I["phone_sil"], "Silhouette d'une personne tenant un smartphone pour commander sur WhatsApp")}
+    + f'''<section class="sec"><div class="wrap"><div class="cta">{img(I["phone_sil"], "Silhouette d'une personne tenant un smartphone pour commander sur WhatsApp", sizes="(max-width: 1200px) 100vw, 1160px")}
 <span class="kicker">Commander</span><h2>Votre appareil est dans la liste ?</h2>
 <p>Commandez sur WhatsApp en indiquant votre appareil : nous vous envoyons vos accès et vous aidons à choisir le bon lecteur.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_ORDER}" target="_blank" rel="noopener">Commander sur WhatsApp</a><a class="btn btn-g" href="/installation/">Guide d'installation</a><a class="btn btn-g" href="/tarifs/">Voir les tarifs</a></div>
