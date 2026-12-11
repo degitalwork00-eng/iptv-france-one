@@ -778,17 +778,34 @@ inst_faq = [
     ("IPTV Smarters Pro abonnement : faut-il payer dans l'application ?",
      "IPTV Smarters Pro est un lecteur : vous y entrez simplement les identifiants de votre abonnement IPTV."),
 ]
-apps_rows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in [
-    ("Smart TV Samsung / LG", "Smart IPTV, IBO Player", "Boutique d'applications du téléviseur"),
-    ("Box Android / Android TV", "TiviMate, IPTV Smarters Pro", "Google Play"),
-    ("Fire TV Stick (boîtier IPTV Amazon)", "TiviMate, IPTV Smarters Pro", "Amazon Appstore ou application Downloader"),
-    ("iPhone / iPad", "IPTV Smarters Pro", "App Store"),
-    ("Smartphone Android", "IPTV Smarters Pro", "Google Play"),
-    ("PC / Mac", "VLC", "Site officiel de VLC"),
+# Official player download pages (also used by /appareils/). Never a Google Play link for IPTV Smarters Pro.
+PLAYER_DL = {
+    "Smart IPTV": "https://siptv.app/",
+    "IBO Player": "https://iboplayer.com/",
+    "TiviMate": "https://play.google.com/store/apps/details?id=ar.tvplayer.tv",
+    "IPTV Smarters Pro": "https://getiptvsmarters.com/download",
+    "VLC": "https://www.videolan.org/vlc/",
+    "Smarters Player Lite": "https://apps.apple.com/fr/app/smarters-player-lite/id1628995509",
+}
+
+
+def player_cell(names):
+    return "<br>".join(
+        '<b>%s</b> <a href="%s" target="_blank" rel="noopener" aria-label="Télécharger %s (source officielle)" '
+        'style="font-size:.85rem;font-weight:700;white-space:nowrap">↓ Télécharger</a>' % (n, PLAYER_DL[n], n) for n in names)
+
+
+apps_rows = "".join(f"<tr><td><b>{a}</b></td><td>{player_cell(b)}</td><td>{c}</td></tr>" for a, b, c in [
+    ("Smart TV Samsung / LG", ["Smart IPTV", "IBO Player"], "Boutique d'applications du téléviseur"),
+    ("Box Android / Android TV", ["TiviMate", "IPTV Smarters Pro"], "Google Play (TiviMate) ou site officiel (IPTV Smarters Pro)"),
+    ("Fire TV Stick (boîtier IPTV Amazon)", ["TiviMate", "IPTV Smarters Pro"], "Amazon Appstore ou application Downloader"),
+    ("iPhone / iPad", ["Smarters Player Lite"], "App Store"),
+    ("Smartphone Android", ["IPTV Smarters Pro"], "Site officiel (APK)"),
+    ("PC / Mac", ["VLC"], "Site officiel de VLC"),
 ])
 inst_body = (
     hero("remote_tv", "Personne tenant une télécommande devant un téléviseur pour installer Smart IPTV",
-         "Smart IPTV, lecteurs et box Android : le guide d'installation",
+         "Comment installer IPTV sur tous vos appareils",
          "Quelle application choisir, comment l'installer et où entrer vos identifiants. Le guide pour Smart TV, box Android, Fire TV Stick, mobile et ordinateur.",
          crumb="Installation")
     + f'''<section class="sec"><div class="wrap g2">
@@ -842,7 +859,7 @@ inst_body = (
     + steps() + trust() + reviews() + faq(inst_faq)
 )
 write("/installation/", page("/installation/",
-      f"Smart IPTV et meilleures applications IPTV : installation | {B}",
+      "Installer IPTV en 2027 : guide Smart TV, Android, Fire TV",
       "Installer Smart IPTV, choisir le meilleur lecteur IPTV (TiviMate, IPTV Smarters Pro, IBO Player, VLC), box Android, Fire TV Stick et code IPTV.",
       inst_body, ld=[crumbs_ld("/installation/", "Installation"), faq_ld(inst_faq)], og_img="remote_tv"))
 
@@ -1051,11 +1068,11 @@ DEV = [
 # Android-type sections use the official download page getiptvsmarters.com/download (APK).
 # iOS = official "Smarters Player Lite" by WHMCS Smarters on the App Store.
 APP_LINKS = {
-    "Smart IPTV": "https://siptv.app/",
-    "IBO Player": "https://iboplayer.com/",
-    "TiviMate": "https://play.google.com/store/apps/details?id=ar.tvplayer.tv",
-    "VLC": "https://www.videolan.org/vlc/",
-    ("IPTV Smarters Pro", "iphone-ipad"): "https://apps.apple.com/fr/app/smarters-player-lite/id1628995509",
+    "Smart IPTV": PLAYER_DL["Smart IPTV"],
+    "IBO Player": PLAYER_DL["IBO Player"],
+    "TiviMate": PLAYER_DL["TiviMate"],
+    "VLC": PLAYER_DL["VLC"],
+    ("IPTV Smarters Pro", "iphone-ipad"): PLAYER_DL["Smarters Player Lite"],
     ("IPTV Smarters Pro", "box-android"): "https://getiptvsmarters.com/download",
     ("IPTV Smarters Pro", "android-tv"): "https://getiptvsmarters.com/download",
     ("IPTV Smarters Pro", "fire-tv-stick"): "https://getiptvsmarters.com/download",
