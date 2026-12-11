@@ -33,7 +33,7 @@ every time it works in this folder.
   `33612345678` must appear NOWHERE on the site.
 - Publisher: IPTV France One — 48, Lot Al Mamounia, Route de Sefrou, 30060 Fès, Maroc
 - Hosting: Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA — https://vercel.com
-- Payment: card via Stripe (Visa, Mastercard, Carte Bancaire CB, American Express) + Taptap Send ONLY.
+- Payment: Visa, Mastercard, Stripe, PayPal, Wise, Taptap Send ONLY (changed 2026-12-11 by Walid; CB / Carte Bancaire and American Express removed — never mention them). Icons row = white SVGs from the official simple-icons npm package, served from /assets/pay/; Taptap Send = text badge.
 - Refund: ≤1 month 100%, 1–2 months 50%, >2 months none, via WhatsApp.
 - Prices (UNCONFIRMED placeholders — never present them as confirmed):
   Premium 1 écran 14,99/24,99/34,99/49,99 € (1/3/6/12 mois);

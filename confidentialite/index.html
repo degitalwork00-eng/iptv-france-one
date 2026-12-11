@@ -98,7 +98,18 @@ p+p{margin-top:.8em}
 .pc ul{list-style:none;margin:16px 0 20px;flex:1}
 .pc li{color:#c9ced9;font-size:.93rem;padding:4px 0 4px 24px;position:relative}
 .pc li::before{content:"✓";position:absolute;left:0;color:var(--ok)}
-.pc .btn{width:100%}
+.pc .pc-cta{text-align:center;margin-top:auto}
+.pc .btn-slim{display:inline-flex;width:auto;padding:.62em 1.45em;font-size:.95rem;gap:.5em;transition:transform .18s,box-shadow .18s,filter .18s}
+.pc .btn-slim svg{width:1.15em;height:1.15em;fill:currentColor;flex:none}
+.pc .btn-slim:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 30px -12px rgba(var(--btn-red-rgb),.8)}
+.payrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;margin-top:16px;min-height:20px}
+.payrow span{display:inline-flex;align-items:center;height:20px}
+.payrow img{display:block;opacity:.92}
+.payrow .tts{height:20px;padding:0 7px;border:1px solid rgba(255,255,255,.55);border-radius:5px;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;letter-spacing:.02em;white-space:nowrap}
+.ft .paysec{border-top:1px solid var(--line);margin-top:34px;padding-top:22px;text-align:center}
+.ft .paysec p{margin:0 0 10px;color:#c9ced9;font-weight:600;font-size:.9rem}
+.ft .paysec .payrow{margin-top:0}
+@media(prefers-reduced-motion:reduce){.pc .btn-slim,.pc .btn-slim:hover{transition:none;transform:none}}
 /* tables */
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:520px}
@@ -172,6 +183,7 @@ td b{color:var(--txt)}
 <div><h3>Le site</h3><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a href="/appareils/">Appareils compatibles</a></div>
 <div><h3>Informations légales</h3><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions générales de vente</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/remboursement/">Politique de remboursement</a></div>
 </div>
+<div class="paysec"><p>Paiement sécurisé</p><div class="payrow" role="list" aria-label="Moyens de paiement acceptés"><span role="listitem"><img src="/assets/pay/visa.svg" alt="Visa" width="43" height="14" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/mastercard.svg" alt="Mastercard" width="29" height="18" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/stripe.svg" alt="Stripe" width="13" height="18" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/paypal.svg" alt="PayPal" width="15" height="18" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/wise.svg" alt="Wise" width="19" height="18" loading="lazy" decoding="async"></span><span role="listitem" class="tts">Taptap Send</span></div></div>
 <div class="bar"><span>© 2026 IPTV France One</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité 99%</span></div>
 </div></footer>
 <a class="wa-f" href="https://wa.me/212727866871?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20IPTV%20France%20One." target="_blank" rel="noopener" aria-label="Contacter IPTV France One sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82s.7-2 .95-2.27c.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg></a>
