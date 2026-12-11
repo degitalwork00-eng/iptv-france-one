@@ -383,6 +383,7 @@ FX_CSS = r"""
 @media(max-width:760px){.tst{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 0}.tst li{justify-content:flex-start;font-size:.88rem}}
 /* ----- split hero (text left, image right) ----- */
 .tagline{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(.98rem,1.6vw,1.12rem);letter-spacing:.01em;color:#dfe3ea}
+.tagline::before,.tagline::after{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--red)}
 .hero.split{min-height:0;display:block;overflow:hidden}
 .hero.split::after{background:radial-gradient(55% 60% at 8% 30%,rgba(var(--blue-rgb),.22),transparent 70%),radial-gradient(45% 55% at 95% 70%,rgba(var(--red-rgb),.14),transparent 70%)}
 .hero.split .wrap.hs{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:72px;padding-bottom:112px}
