@@ -57,7 +57,6 @@ ALL_PRICES = [p["price"] for p in C["plans"]]
 MIN_PRICE = min(ALL_PRICES)
 TWELVE = [p for p in C["plans"] if p["months"] == 12]
 MIN_12 = min(p["price"] for p in TWELVE) if TWELVE else MIN_PRICE
-MULTI = C.get("multi_screen_12mo_eur", {})
 
 
 def months_label(m):
@@ -441,19 +440,6 @@ def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards=""):
     out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
     out.append("</div></section>")
     return "".join(out)
-
-
-def multi_table():
-    if not MULTI:
-        return ""
-    rows = "".join(
-        f'<tr><td><b>{k} écrans</b></td><td>12 mois</td><td><b>{money(v)}</b></td><td><a href="{wa("Bonjour, je souhaite l abonnement %s écrans 12 mois (%s) sur %s." % (k, money(v), B))}" target="_blank" rel="noopener">Commander</a></td></tr>'
-        for k, v in sorted(MULTI.items(), key=lambda kv: int(kv[0])))
-    return f'''<section class="sec alt" id="multi-ecrans"><div class="wrap">
-<span class="kicker">Multi-écrans</span><h2>Plusieurs écrans dans la maison</h2>
-<p class="lead">Pour regarder sur plusieurs appareils en même temps, choisissez une formule multi-écrans de 12 mois.</p>
-<div class="tw" style="margin-top:24px"><table><thead><tr><th>Écrans</th><th>Durée</th><th>Prix</th><th>Commande</th></tr></thead><tbody>{rows}</tbody></table></div>
-</div></section>'''
 
 
 DEVICES = [("smart-tv-samsung", "Smart TV Samsung"), ("smart-tv-lg", "Smart TV LG"), ("box-android", "Box Android"),
@@ -856,8 +842,6 @@ tar_faq += [
      f"Les abonnements {B} se commandent uniquement sur WhatsApp, depuis les boutons de cette page."),
     ("Abonnement Smart IPTV : faut-il payer l'application en plus ?",
      "Smart IPTV est un lecteur : il ne fournit pas les chaînes. L'abonnement IPTV apporte le contenu, l'application sert à le lire. Certaines applications demandent leur propre activation auprès de leur éditeur ; voir notre <a href=\"/installation/\">guide d'installation</a>."),
-    ("Peut-on regarder sur plusieurs écrans ?",
-     "Oui, avec une formule multi-écrans de 12 mois : " + ", ".join("%s écrans à %s" % (k, money(v)) for k, v in sorted(MULTI.items(), key=lambda kv: int(kv[0]))) + "."),
     ("IPTV France 4K : quelle formule choisir ?",
      f"Pour la 4K, choisissez la formule {TIERS[-1]} : {', '.join('%s à %s' % (months_label(p['months']), money(p['price'])) for p in plans(TIERS[-1]))}."),
     ("Une IPTV pas chère est-elle fiable ?",
@@ -873,7 +857,6 @@ tar_body = (
          crumb="Tarifs")
     + pricing("Nos abonnements IPTV premium",
               "Choisir un abonnement premium IPTV, c'est choisir une formule et une durée. Le bouton ouvre WhatsApp avec un message déjà rempli pour la formule choisie.", after_cards=pay_info(refund=True))
-    + multi_table()
     + f'''<section class="sec"><div class="wrap">
 <span class="kicker">Calcul</span><h2>Pourquoi l'abonnement IPTV 12 mois est le moins cher</h2>
 <p class="lead">Un abonnement IPTV 12 mois pas cher, c'est d'abord un prix par mois plus bas. Comparez :</p>
@@ -893,7 +876,7 @@ offers = [{"@type": "Offer", "name": "%s %s" % (p["name"], months_label(p["month
            "url": BASE + "/tarifs/"} for p in C["plans"]]
 write("/tarifs/", page("/tarifs/",
       f"Abonnement IPTV France 12 mois dès {money_plain(MIN_12)}",
-      f"Abonnement IPTV 12 mois à {money(p12['price'])}, formules {', '.join(TIERS)} dès {money(MIN_PRICE)}. IPTV pas cher, sans engagement, multi-écrans, essai gratuit 24 h.",
+      f"Abonnement IPTV 12 mois à {money(p12['price'])}, formules {', '.join(TIERS)} dès {money(MIN_PRICE)}. IPTV pas cher, sans engagement, essai gratuit 24 h.",
       tar_body, ld=[crumbs_ld("/tarifs/", "Tarifs"),
                     {"@context": "https://schema.org", "@type": "Product", "name": "Abonnement IPTV %s" % B, "brand": {"@type": "Brand", "name": B},
                      "description": f"Abonnement IPTV : {CH} chaînes, {VOD} films et séries.",
@@ -1282,7 +1265,7 @@ app_faq = [
     ("Faut-il un boîtier IPTV si j'ai déjà une Smart TV ?",
      "Non, pas forcément. Un boîtier devient utile si le lecteur voulu n'est pas disponible sur votre téléviseur, ou si l'application de la TV est lente."),
     ("Peut-on utiliser le même abonnement sur plusieurs appareils ?",
-     "Vous pouvez installer le lecteur sur plusieurs appareils. Pour regarder sur plusieurs écrans en même temps, choisissez une formule multi-écrans : voir les <a href=\"/tarifs/\">tarifs</a>."),
+     "Vous pouvez installer le lecteur sur plusieurs appareils ; chaque formule comprend 1 écran (voir les <a href=\"/tarifs/\">tarifs</a>)."),
 ]
 app_body = (
     hero("screen_room", "Grand écran dans une pièce sombre : l'IPTV sur tous vos écrans",
