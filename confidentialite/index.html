@@ -160,26 +160,36 @@ td b{color:var(--txt)}
 .ft h3{font-family:Sora,sans-serif;font-size:1rem;font-weight:700;line-height:1.65;letter-spacing:normal;margin:0 0 12px}
 .ft a{display:block;color:var(--mut);padding:3px 0}
 /* footer WhatsApp button: straight, normal button padding, WhatsApp green */
-.ft a.btn-ft{display:inline-flex;padding:.9em 1.4em;background:#25D366;color:#052e16;font-weight:700;transform:none;text-decoration:none}
-.ft a.btn-ft:hover{transform:none;filter:brightness(1.06);text-decoration:none}
+.ft a.btn-ft{display:inline-flex;align-items:center;gap:.6em;padding:1em 2em;border-radius:999px;background:#25D366;color:#052e16;font-size:1.05rem;font-weight:800;text-decoration:none;box-shadow:0 12px 28px -14px rgba(37,211,102,.75);transition:transform .18s,box-shadow .18s,filter .18s}
+.ft a.btn-ft svg{width:1.4em;height:1.4em;fill:#052e16;flex:none}
+.ft a.btn-ft:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 16px 32px -14px rgba(37,211,102,.9);text-decoration:none}
 .ft p{color:var(--mut);font-size:.93rem}
 .ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
 @media(max-width:800px){.ft .cols{grid-template-columns:1fr}}
-.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
-.wa-f svg{width:30px;height:30px;fill:#052e16}
+.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px -6px rgba(0,0,0,.6),0 4px 14px -4px rgba(37,211,102,.55);transition:transform .18s}
+.wa-f::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(37,211,102,.55);z-index:-1;pointer-events:none;animation:waring 2.6s ease-out infinite}
+.wa-f:hover{transform:scale(1.06)}
+.wa-f svg{width:34px;height:34px;fill:#052e16}
+@keyframes waring{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
+/* primary CTAs: soft glow pulse + shine sweep every few seconds. The shine runs along the top and bottom edges only (masked out behind the text), so white text stays >=4.5:1 */
+.cta-x{position:relative;overflow:hidden;isolation:isolate;animation:glow 3.2s ease-in-out infinite}
+.cta-x::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.4),transparent);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 10%,transparent 24%,transparent 76%,#000 90%,#000 100%);mask-image:linear-gradient(180deg,#000 0,#000 10%,transparent 24%,transparent 76%,#000 90%,#000 100%);transform:translateX(-160%) skewX(-12deg);animation:shine 4.8s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0),0 8px 24px -10px rgba(var(--red-rgb),.6)}50%{box-shadow:0 0 0 7px rgba(var(--red-rgb),.18),0 10px 34px -6px rgba(var(--red-rgb),.85)}}
+@keyframes shine{0%,62%{transform:translateX(-160%) skewX(-12deg)}86%,100%{transform:translateX(330%) skewX(-12deg)}}
+@media(prefers-reduced-motion:reduce){.cta-x,.wa-f::before{animation:none!important}.cta-x::after,.wa-f::before{display:none}.ft a.btn-ft,.ft a.btn-ft:hover,.wa-f,.wa-f:hover{transition:none;transform:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://iptvfranceone.com/"}, {"@type": "ListItem", "position": 2, "name": "Politique de confidentialité", "item": "https://iptvfranceone.com/confidentialite/"}]}</script>
 </head>
 <body>
 <header class="hd"><div class="wrap"><a class="logo" href="/">IPTV France One<span>.</span></a>
 <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="nav" aria-label="Navigation principale"><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a class="btn btn-p" href="https://wa.me/212727866871?text=Bonjour%2C%20je%20souhaite%20l%27essai%20gratuit%2024h%20de%20IPTV%20France%20One.%20Mon%20appareil%20%3A%20" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
+<nav class="nav" aria-label="Navigation principale"><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a class="btn btn-p cta-x" href="https://wa.me/212727866871?text=Bonjour%2C%20je%20souhaite%20l%27essai%20gratuit%2024h%20de%20IPTV%20France%20One.%20Mon%20appareil%20%3A%20" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
 <main>
 <section class="sec" style="padding-top:110px"><div class="wrap prose"><nav class="crumb"><a href="/">Accueil</a> › Politique de confidentialité</nav><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Politique de confidentialité</h1><h2>Données collectées</h2><p>Ce site ne contient pas de formulaire. Lorsque vous nous écrivez sur WhatsApp, nous utilisons votre numéro et vos messages uniquement pour traiter votre demande.</p></div></section>
 </main>
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="logo" href="/">IPTV France One<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : 22000+ chaînes, 50000+ films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
-<div class="btns"><a class="btn btn-ft" href="https://wa.me/212727866871?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20IPTV%20France%20One." target="_blank" rel="noopener">WhatsApp</a></div></div>
+<div class="btns"><a class="btn btn-ft" href="https://wa.me/212727866871?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20IPTV%20France%20One." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82s.7-2 .95-2.27c.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg><span>WhatsApp</span></a></div></div>
 <div><h3>Le site</h3><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a href="/appareils/">Appareils compatibles</a></div>
 <div><h3>Informations légales</h3><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions générales de vente</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/remboursement/">Politique de remboursement</a></div>
 </div>

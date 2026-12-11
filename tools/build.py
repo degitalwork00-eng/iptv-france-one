@@ -320,13 +320,23 @@ td b{color:var(--txt)}
 .ft h3{font-family:Sora,sans-serif;font-size:1rem;font-weight:700;line-height:1.65;letter-spacing:normal;margin:0 0 12px}
 .ft a{display:block;color:var(--mut);padding:3px 0}
 /* footer WhatsApp button: straight, normal button padding, WhatsApp green */
-.ft a.btn-ft{display:inline-flex;padding:.9em 1.4em;background:#25D366;color:#052e16;font-weight:700;transform:none;text-decoration:none}
-.ft a.btn-ft:hover{transform:none;filter:brightness(1.06);text-decoration:none}
+.ft a.btn-ft{display:inline-flex;align-items:center;gap:.6em;padding:1em 2em;border-radius:999px;background:#25D366;color:#052e16;font-size:1.05rem;font-weight:800;text-decoration:none;box-shadow:0 12px 28px -14px rgba(37,211,102,.75);transition:transform .18s,box-shadow .18s,filter .18s}
+.ft a.btn-ft svg{width:1.4em;height:1.4em;fill:#052e16;flex:none}
+.ft a.btn-ft:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 16px 32px -14px rgba(37,211,102,.9);text-decoration:none}
 .ft p{color:var(--mut);font-size:.93rem}
 .ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
 @media(max-width:800px){.ft .cols{grid-template-columns:1fr}}
-.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
-.wa-f svg{width:30px;height:30px;fill:#052e16}
+.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px -6px rgba(0,0,0,.6),0 4px 14px -4px rgba(37,211,102,.55);transition:transform .18s}
+.wa-f::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(37,211,102,.55);z-index:-1;pointer-events:none;animation:waring 2.6s ease-out infinite}
+.wa-f:hover{transform:scale(1.06)}
+.wa-f svg{width:34px;height:34px;fill:#052e16}
+@keyframes waring{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
+/* primary CTAs: soft glow pulse + shine sweep every few seconds. The shine runs along the top and bottom edges only (masked out behind the text), so white text stays >=4.5:1 */
+.cta-x{position:relative;overflow:hidden;isolation:isolate;animation:glow 3.2s ease-in-out infinite}
+.cta-x::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.4),transparent);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 10%,transparent 24%,transparent 76%,#000 90%,#000 100%);mask-image:linear-gradient(180deg,#000 0,#000 10%,transparent 24%,transparent 76%,#000 90%,#000 100%);transform:translateX(-160%) skewX(-12deg);animation:shine 4.8s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0),0 8px 24px -10px rgba(var(--red-rgb),.6)}50%{box-shadow:0 0 0 7px rgba(var(--red-rgb),.18),0 10px 34px -6px rgba(var(--red-rgb),.85)}}
+@keyframes shine{0%,62%{transform:translateX(-160%) skewX(-12deg)}86%,100%{transform:translateX(330%) skewX(-12deg)}}
+@media(prefers-reduced-motion:reduce){.cta-x,.wa-f::before{animation:none!important}.cta-x::after,.wa-f::before{display:none}.ft a.btn-ft,.ft a.btn-ft:hover,.wa-f,.wa-f:hover{transition:none;transform:none}}
 """
 
 FX_CSS = r"""
@@ -342,8 +352,6 @@ FX_CSS = r"""
 .live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--red);animation:ping 1.6s ease-out infinite}
 @keyframes ping{from{transform:scale(1);opacity:.75}to{transform:scale(3);opacity:0}}
 .hero.fx .stat b{font-variant-numeric:tabular-nums}
-.hero.fx .btn-wa{animation:glow 2.6s ease-in-out infinite}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0),0 8px 24px -10px rgba(var(--red-rgb),.6)}50%{box-shadow:0 0 0 7px rgba(var(--red-rgb),.18),0 10px 34px -6px rgba(var(--red-rgb),.85)}}
 .mq{position:absolute;left:0;right:0;bottom:0;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);background:rgba(7,8,11,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .mq-t{display:flex;width:max-content;animation:mq 38s linear infinite}
 .mq-t span{flex:none;padding:15px 0;font-family:Sora,Inter,sans-serif;font-weight:700;font-size:.92rem;letter-spacing:.06em;text-transform:uppercase;color:#d7dbe4;white-space:nowrap}
@@ -442,7 +450,7 @@ def price_card(p, popular=False):
 <div class="dur">{plan_title(p["name"])} · {months_label(p["months"])}</div>
 <div class="amt">{money(p["price"])}</div><div class="pm">{pmtxt}</div>
 <ul>{li}</ul>
-<div class="pc-cta"><a class="btn btn-p btn-slim" href="{wa_plan(p)}" target="_blank" rel="noopener" aria-label="Commander {plan_title(p["name"])} {months_label(p["months"])} sur WhatsApp">{WA_SVG}<span>Commander</span></a></div>
+<div class="pc-cta"><a class="btn btn-p btn-slim cta-x" href="{wa_plan(p)}" target="_blank" rel="noopener" aria-label="Commander {plan_title(p["name"])} {months_label(p["months"])} sur WhatsApp">{WA_SVG}<span>Commander</span></a></div>
 {pay_row()}</div>'''
 
 
@@ -524,7 +532,7 @@ def trial(pid="phone_night", alt="Personne utilisant son smartphone la nuit pour
     return f'''<section class="sec"><div class="wrap"><div class="cta">{img(I[pid], alt, sizes="(max-width: 1200px) 100vw, 1160px")}
 <span class="kicker">Essai gratuit</span><h2>Testez 24&nbsp;h gratuitement</h2>
 <p>Essai gratuit de 24&nbsp;h, sans carte bancaire. Envoyez-nous simplement votre type d'appareil sur WhatsApp et testez la qualité chez vous, sur votre connexion.</p>
-<div class="btns"><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Demander mon essai 24 h</a></div>
+<div class="btns"><a class="btn btn-wa cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Demander mon essai 24 h</a></div>
 </div></div></section>'''
 
 
@@ -575,7 +583,7 @@ def ctaband(second=("Voir les tarifs", "/tarifs/")):
     label, href = second
     return ('<section class="sec"><div class="wrap"><div class="card ctaband">\n'
             '<p>Testez gratuitement pendant 24&nbsp;h, sans carte bancaire, puis choisissez votre formule.</p>\n'
-            '<div class="btns" style="margin-top:0"><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">Essai gratuit 24 h</a>'
+            '<div class="btns" style="margin-top:0"><a class="btn btn-wa cta-x" href="%s" target="_blank" rel="noopener">Essai gratuit 24 h</a>'
             '<a class="btn btn-s" href="%s">%s</a></div>\n'
             '</div></div></section>' % (WA_TRIAL, href, label))
 
@@ -632,7 +640,7 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
         items = "".join("<span>%s<b>•</b></span>" % m for m in MARQUEE)
         st = (f'<div class="stats fu d4"><div class="stat">{cu(CH)}<span>chaînes</span></div><div class="stat">{cu(VOD)}<span>films et séries</span></div>'
               f'<div class="stat">{cu(UP)}<span>disponibilité</span></div><div class="stat">{cu("24&nbsp;h")}<span>essai gratuit</span></div></div>') if stats else ""
-        bt = f'''<div class="btns fu d3"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
+        bt = f'''<div class="btns fu d3"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
         return ('<section class="hero fx split"><div class="wrap hs">'
                 '<div class="hs-txt"><span class="live fu d0"><i></i>EN DIRECT</span>'
                 f'<h1 class="fu d1">{h1}</h1>{tag}<p class="lead fu d2">{lead}</p>{bt}{st}</div>'
@@ -643,7 +651,7 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
     if stats:
         st = f'''<div class="stats"><div class="stat"><b>{CH}</b><span>chaînes</span></div><div class="stat"><b>{VOD}</b><span>films et séries</span></div><div class="stat"><b>{UP}</b><span>disponibilité</span></div><div class="stat"><b>24&nbsp;h</b><span>essai gratuit</span></div></div>'''
     cr = f'<nav class="crumb" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> › {crumb}</nav>' if crumb else ""
-    bt = f'''<div class="btns"><a class="btn btn-s" href="{'#tarifs' if crumb == 'Tarifs' else '/tarifs/'}">Voir les tarifs</a><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
+    bt = f'''<div class="btns"><a class="btn btn-s" href="{'#tarifs' if crumb == 'Tarifs' else '/tarifs/'}">Voir les tarifs</a><a class="btn btn-wa cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
     return f'''<section class="hero{' sm' if small else ''}">{img(I[pid], alt, eager=True, sizes="100vw")}<div class="wrap">{cr}<h1>{h1}</h1><p class="lead">{lead}</p>{bt}{st}</div></section>'''
 
 
@@ -685,13 +693,13 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <body>
 <header class="hd"><div class="wrap"><a class="logo" href="/">{esc(B)}<span>.</span></a>
 <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="nav" aria-label="Navigation principale">{nav}<a class="btn btn-p" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
+<nav class="nav" aria-label="Navigation principale">{nav}<a class="btn btn-p cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
 <main>
 {body}
 </main>
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="logo" href="/">{esc(B)}<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : {CH} chaînes, {VOD} films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
-<div class="btns"><a class="btn btn-ft" href="{WA_INFO}" target="_blank" rel="noopener">{wa_label}</a></div></div>
+<div class="btns"><a class="btn btn-ft" href="{WA_INFO}" target="_blank" rel="noopener">{WA_SVG}<span>{wa_label}</span></a></div></div>
 <div><h3>Le site</h3>{fnav}<a href="/appareils/">Appareils compatibles</a></div>
 <div><h3>Informations légales</h3>{flegal}</div>
 </div>
