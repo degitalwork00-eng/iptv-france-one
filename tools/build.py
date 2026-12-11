@@ -830,7 +830,7 @@ inst_body = (
 <div class="ph">{img(I["android"], "Homme tenant un smartphone Android pour installer la meilleure application IPTV Android")}</div>
 <div class="prose"><span class="kicker">Android</span><h2>Box Android et IPTV Android TV</h2>
 <p>Box Android, Android TV box, boitier Android TV, boitier TV Android, boîtier Android pour TV ou box TV Android TV : tous ces noms désignent le même petit appareil qui fait de votre téléviseur une Smart TV Android.</p>
-<p>Sur une box Android ou un téléviseur Android TV, installez votre application depuis Google Play. Les meilleures applications IPTV Android sont TiviMate, pour son guide des programmes, et IPTV Smarters Pro, pour sa simplicité. Que vous ayez cherché « meilleur appli IPTV Android » ou « meilleurs applications IPTV Android », ce sont nos deux choix.</p>
+<p>Sur une box Android ou un téléviseur Android TV, installez TiviMate depuis Google Play, et IPTV Smarters Pro en APK depuis son site officiel, <a href="https://getiptvsmarters.com/download" target="_blank" rel="noopener">getiptvsmarters.com/download</a> (il n’est plus sur Google Play depuis 2023). Les meilleures applications IPTV Android sont TiviMate, pour son guide des programmes, et IPTV Smarters Pro, pour sa simplicité. Que vous ayez cherché « meilleur appli IPTV Android » ou « meilleurs applications IPTV Android », ce sont nos deux choix.</p>
 <h3>Android TV IPTV : la configuration</h3>
 <p>Ouvrez le lecteur, choisissez la connexion par identifiants (ou par lien M3U), entrez les accès reçus sur WhatsApp, puis laissez la liste se charger.</p>
 <h3>IPTV Freebox</h3>
