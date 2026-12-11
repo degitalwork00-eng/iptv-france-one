@@ -750,7 +750,7 @@ home_faq = [
     (f"Qu'est-ce que {B} ?",
      f"{B} est un service France IPTV : vous regardez {CH} chaînes et {VOD} films et séries en streaming, via votre connexion internet, sur votre TV, votre box, votre smartphone ou votre ordinateur."),
     ("Comment faire un test IPTV avant de payer ?",
-     f"Demandez l'essai gratuit : ce test IPTV dure 24&nbsp;h et ne demande aucun paiement. Écrivez-nous sur WhatsApp en indiquant votre appareil et nous vous envoyons vos accès de test."),
+     f"Demandez l'essai gratuit : ce test IPTV dure 24&nbsp;h et ne demande aucune carte bancaire. Écrivez-nous sur WhatsApp en indiquant votre appareil et nous vous envoyons vos accès de test."),
     ("Y a-t-il un engagement ou un renouvellement automatique ?",
      "Non. Vous payez une fois pour la durée choisie. Il n'y a pas de contrat et l'abonnement ne se renouvelle pas automatiquement."),
     ("Combien coûte un abonnement IPTV premium ?",
