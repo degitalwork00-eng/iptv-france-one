@@ -35,12 +35,13 @@ every time it works in this folder.
 - Hosting: Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA — https://vercel.com
 - Payment: Visa, Mastercard, Stripe, PayPal, Wise, Taptap Send ONLY (changed 2026-12-11 by Walid; CB / Carte Bancaire and American Express removed — never mention them). Icons row = white SVGs from the official simple-icons npm package, served from /assets/pay/; Taptap Send = text badge.
 - Refund: ≤1 month 100%, 1–2 months 50%, >2 months none, via WhatsApp.
-- Prices (UNCONFIRMED placeholders — never present them as confirmed):
+- Prices (CONFIRMED real by Walid on 2026-12-11 — not placeholders; do not flag them as unconfirmed):
   Premium 1 écran 14,99/24,99/34,99/49,99 € (1/3/6/12 mois);
   Diamond 4K 34,99/44,99/59,99 € (3/6/12 mois);
   No multi-screen plans: every formule = 1 écran (multi-screen offers removed
   2026-12-11 by Walid's decision — never bring them back).
-- Counts (UNCONFIRMED placeholders): 22 000+ chaînes, 50 000+ films et séries, 99% uptime, trial 24h gratuit via WhatsApp.
+- Counts: 22 000+ chaînes and 50 000+ films et séries are CONFIRMED real (Walid, 2026-12-11 — not placeholders; do not flag them).
+  Still UNCONFIRMED (not covered by that confirmation): 99% uptime, trial 24h gratuit via WhatsApp.
 - NO contact page (owner decided: WhatsApp buttons are the contact method).
 - SIRET / email: missing — NEVER invent them. Leave "[À compléter]" + report it.
 
