@@ -40,8 +40,7 @@ every time it works in this folder.
   Diamond 4K 34,99/44,99/59,99 € (3/6/12 mois);
   No multi-screen plans: every formule = 1 écran (multi-screen offers removed
   2026-12-11 by Walid's decision — never bring them back).
-- Counts: 22 000+ chaînes and 50 000+ films et séries are CONFIRMED real (Walid, 2026-12-11 — not placeholders; do not flag them).
-  Still UNCONFIRMED (not covered by that confirmation): 99% uptime, trial 24h gratuit via WhatsApp.
+- Counts: 22 000+ chaînes, 50 000+ films et séries, 99% uptime and the essai gratuit 24 h via WhatsApp are all CONFIRMED real (Walid, 2026-12-11 — not placeholders; do not flag them).
 - NO contact page (owner decided: WhatsApp buttons are the contact method).
 - SIRET / email: missing — NEVER invent them. Leave "[À compléter]" + report it.
 
