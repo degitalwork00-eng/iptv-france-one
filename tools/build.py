@@ -347,6 +347,12 @@ FX_CSS = r"""
 .cmp-t tr td:last-child{border-bottom:0}
 .cmp-t td::before{content:attr(data-label);display:block;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);margin-bottom:4px}
 }
+/* ----- trust strip under the homepage hero ----- */
+.tstrip{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tst{list-style:none;margin:0;padding:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px}
+.tst li{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:.95rem;color:var(--txt);text-align:left}
+.tchk{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(var(--blue-rgb),.22);color:var(--blue-t);font-size:.8rem;font-weight:800}
+@media(max-width:760px){.tst{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 0}.tst li{justify-content:flex-start;font-size:.88rem}}
 /* ----- split hero (text left, image right) ----- */
 .tagline{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(.98rem,1.6vw,1.12rem);letter-spacing:.01em;color:#dfe3ea}
 .tagline::before{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--tricolore)}
@@ -514,6 +520,13 @@ PLACEHOLDER = '<!-- REVIEW PLACEHOLDER %d: real customer review goes here -->\n<
 
 
 REVIEWS_SHOWN = 3  # number of review cards shown on every page (first N of REVIEWS_HOME)
+
+
+def trust_strip():
+    """Homepage: 4 reassurance points already stated elsewhere on the site (trial, no contract, refund terms, WhatsApp support)."""
+    items = ["Essai gratuit 24&nbsp;h", "Sans engagement", "Remboursé à 100% le 1er mois", "Support WhatsApp"]
+    lis = "".join('<li><span class="tchk" aria-hidden="true">✓</span>%s</li>' % x for x in items)
+    return '<section class="tstrip" aria-label="Nos engagements"><div class="wrap"><ul class="tst">%s</ul></div></section>' % lis
 
 
 def ctaband(second=("Voir les tarifs", "/tarifs/")):
@@ -712,6 +725,7 @@ home_body = (
          "France IPTV : vos chaînes, films et séries sur tous vos écrans",
          f"{B} vous donne accès à {CH} chaînes et {VOD} films et séries, sans contrat ni renouvellement automatique. Testez gratuitement pendant 24&nbsp;h sur WhatsApp.",
          small=False, stats=True, fx=True)
+    + trust_strip()
     + f'''<section class="sec"><div class="wrap g2">
 <div class="ph">{img(I["projector"], "Faisceau de projecteur dans une salle de cinéma vide, pour les films en streaming IPTV")}</div>
 <div><span class="kicker">Films et séries</span><h2>{VOD} films et séries à la demande</h2>
