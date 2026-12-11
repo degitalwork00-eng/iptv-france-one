@@ -207,7 +207,7 @@ p+p{margin-top:.8em}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 /* header */
 .hd{position:sticky;top:0;z-index:50;background:rgba(7,8,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.hd::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--tricolore)}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--red)}
 .hd .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
 .logo{font-family:Sora,sans-serif;font-weight:800;font-size:1.15rem;color:var(--txt)!important;white-space:nowrap;text-decoration:none!important}
 .logo span{color:var(--acc)}
@@ -315,7 +315,6 @@ td b{color:var(--txt)}
 .crumb{font-size:.86rem;color:var(--mut);margin-bottom:14px}.crumb a{color:var(--mut)}
 /* footer */
 .ft{position:relative;padding:56px 0 30px;background:#05060a;margin-top:0}
-.ft::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tricolore)}
 .ft .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
 .ft h3{font-family:Sora,sans-serif;font-size:1rem;font-weight:700;line-height:1.65;letter-spacing:normal;margin:0 0 12px}
 .ft a{display:block;color:var(--mut);padding:3px 0}
@@ -384,7 +383,6 @@ FX_CSS = r"""
 @media(max-width:760px){.tst{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 0}.tst li{justify-content:flex-start;font-size:.88rem}}
 /* ----- split hero (text left, image right) ----- */
 .tagline{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(.98rem,1.6vw,1.12rem);letter-spacing:.01em;color:#dfe3ea}
-.tagline::before{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--tricolore)}
 .hero.split{min-height:0;display:block;overflow:hidden}
 .hero.split::after{background:radial-gradient(55% 60% at 8% 30%,rgba(var(--blue-rgb),.22),transparent 70%),radial-gradient(45% 55% at 95% 70%,rgba(var(--red-rgb),.14),transparent 70%)}
 .hero.split .wrap.hs{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:72px;padding-bottom:112px}
