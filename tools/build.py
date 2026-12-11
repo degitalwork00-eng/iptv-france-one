@@ -304,8 +304,8 @@ td b{color:var(--txt)}
 .ft p{color:var(--mut);font-size:.93rem}
 .ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
 @media(max-width:800px){.ft .cols{grid-template-columns:1fr}}
-.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#1faa59;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
-.wa-f svg{width:30px;height:30px;fill:#fff}
+.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
+.wa-f svg{width:30px;height:30px;fill:#052e16}
 """
 
 FX_CSS = r"""
