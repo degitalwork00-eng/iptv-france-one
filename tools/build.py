@@ -484,7 +484,7 @@ def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers
         out += [price_card(p, p["name"] == TIERS[0] and p["months"] == 12) for p in ps]
         out.append("</div>")
     out.append(after_cards)
-    out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans paiement, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
+    out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
     out.append("</div></section>")
     return "".join(out)
 
@@ -523,7 +523,7 @@ def steps():
 def trial(pid="phone_night", alt="Personne utilisant son smartphone la nuit pour demander un essai IPTV"):
     return f'''<section class="sec"><div class="wrap"><div class="cta">{img(I[pid], alt, sizes="(max-width: 1200px) 100vw, 1160px")}
 <span class="kicker">Essai gratuit</span><h2>Testez 24&nbsp;h gratuitement</h2>
-<p>Essai gratuit de 24&nbsp;h, sans paiement. Envoyez-nous simplement votre type d'appareil sur WhatsApp et testez la qualité chez vous, sur votre connexion.</p>
+<p>Essai gratuit de 24&nbsp;h, sans carte bancaire. Envoyez-nous simplement votre type d'appareil sur WhatsApp et testez la qualité chez vous, sur votre connexion.</p>
 <div class="btns"><a class="btn btn-wa" href="{WA_TRIAL}" target="_blank" rel="noopener">Demander mon essai 24 h</a></div>
 </div></div></section>'''
 
@@ -574,7 +574,7 @@ def ctaband(second=("Voir les tarifs", "/tarifs/")):
     """Compact free-trial band: WhatsApp trial button (red) + one blue button."""
     label, href = second
     return ('<section class="sec"><div class="wrap"><div class="card ctaband">\n'
-            '<p>Testez gratuitement pendant 24&nbsp;h, sans paiement, puis choisissez votre formule.</p>\n'
+            '<p>Testez gratuitement pendant 24&nbsp;h, sans carte bancaire, puis choisissez votre formule.</p>\n'
             '<div class="btns" style="margin-top:0"><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">Essai gratuit 24 h</a>'
             '<a class="btn btn-s" href="%s">%s</a></div>\n'
             '</div></div></section>' % (WA_TRIAL, href, label))
@@ -729,7 +729,7 @@ def comparison():
         ("Installation", "En quelques minutes, sans technicien", "Rendez-vous avec un technicien, parabole ou décodeur à installer"),
         ("Appareils", "Smart TV, box Android, Fire TV, smartphone, tablette, PC", "Décodeur principal, écrans supplémentaires en option"),
         ("Chaînes et contenus", "%s chaînes, %s films et séries" % (CH, VOD), "Bouquet limité selon l’offre souscrite"),
-        ("Essai gratuit", "Essai gratuit 24&nbsp;h, sans paiement", "Pas d’essai gratuit, en général"),
+        ("Essai gratuit", "Essai gratuit 24&nbsp;h, sans carte bancaire", "Pas d’essai gratuit, en général"),
         ("Prix", "Dès %s/mois, tout compris" % money(p1["price"] if p1 else MIN_PRICE), "Abonnement + location du décodeur + options"),
         ("Mobilité", "Partout, avec une simple connexion internet", "Uniquement à l’adresse de l’abonnement"),
     ]
@@ -829,13 +829,13 @@ best_faq = [
     ("Le meilleur IPTV est-il forcément le plus cher ?",
      "Non. Un prix élevé ne garantit pas la stabilité, et un prix très bas sans essai ni contact est un signal d'alerte. Comparez sur les critères de cette page."),
     ("Les meilleures offres IPTV proposent-elles un essai gratuit ?",
-     "C'est un bon indicateur. Un fournisseur sûr de sa qualité vous laisse tester. Notre essai dure 24&nbsp;h, sans paiement."),
+     "C'est un bon indicateur. Un fournisseur sûr de sa qualité vous laisse tester. Notre essai dure 24&nbsp;h, sans carte bancaire."),
 ]
 crit = [
     ("Stabilité", "Pas de coupures aux heures de pointe ni pendant les matchs", f"Disponibilité annoncée de {UP}, vérifiable pendant l'essai"),
     ("Catalogue", "Nombre de chaines IPTV et de films et séries", f"{CH} chaînes, {VOD} films et séries"),
     ("Qualité d'image", "HD et 4K selon votre téléviseur", f"Formule {TIERS[-1]} pour la 4K"),
-    ("Essai gratuit", "Pouvoir tester avant de payer", "24 h, sans paiement, sur WhatsApp"),
+    ("Essai gratuit", "Pouvoir tester avant de payer", "24 h, sans carte bancaire, sur WhatsApp"),
     ("Engagement", "Pas de contrat, pas de renouvellement automatique", "Paiement unique, sans renouvellement automatique"),
     ("Prix", "Prix clairs, prix par mois visible", f"Dès {money(MIN_PRICE)}, 12 mois à {money(p12['price'])}"),
     ("Contact", "Un vrai moyen de joindre le service", "WhatsApp"),
@@ -901,7 +901,7 @@ tar_faq += [
     ("IPTV France 4K : quelle formule choisir ?",
      f"Pour la 4K, choisissez la formule {TIERS[-1]} : {', '.join('%s à %s' % (months_label(p['months']), money(p['price'])) for p in plans(TIERS[-1]))}."),
     ("Une IPTV pas chère est-elle fiable ?",
-     "Le prix seul ne dit rien de la qualité. Avant de prendre une IPTV abonnement pas cher, testez-la : notre essai gratuit dure 24&nbsp;h, sans paiement. La meilleure IPTV 2026 est celle qui tient vos tests, pas la moins chère."),
+     "Le prix seul ne dit rien de la qualité. Avant de prendre une IPTV abonnement pas cher, testez-la : notre essai gratuit dure 24&nbsp;h, sans carte bancaire. La meilleure IPTV 2026 est celle qui tient vos tests, pas la moins chère."),
 ]
 per_month_rows = "".join(
     f"<tr><td><b>{p['name']}</b></td><td>{months_label(p['months'])}</td><td><b>{money(p['price'])}</b></td><td>{money(p['price']/p['months'])}</td></tr>"
@@ -1360,7 +1360,7 @@ legal = {
 <h2>Durée</h2><p>L'abonnement est valable pour la durée choisie. Il n'y a pas de renouvellement automatique.</p>
 <h2>Paiement</h2><p>Paiement unique par Visa, Mastercard, Stripe, PayPal, Wise ou Taptap Send.</p><div class="dev" style="margin-top:12px" role="list" aria-label="Moyens de paiement acceptés"><span role="listitem">Visa</span><span role="listitem">Mastercard</span><span role="listitem">Stripe</span><span role="listitem">PayPal</span><span role="listitem">Wise</span><span role="listitem">Taptap Send</span></div><h2>Autres conditions</h2><p><b>Utilisation personnelle</b> : l'abonnement est destiné à un usage personnel. Les identifiants d'accès sont strictement personnels : le partage, la revente ou la redistribution de l'accès sont interdits et peuvent entraîner la suspension immédiate de l'abonnement, sans remboursement.</p><p><b>Qualité de service</b> : la qualité de l'image et la fluidité dépendent de la connexion Internet du client (10 Mbit/s minimum par écran en HD, 25 Mbit/s en 4K). Le fournisseur ne peut être tenu responsable des interruptions dues à la connexion du client, à son équipement ou à son fournisseur d'accès Internet.</p><p><b>Assistance</b> : le support client est disponible via WhatsApp.</p><p><b>Modification des conditions</b> : le fournisseur peut modifier les présentes conditions ; les clients en sont informés avant leur entrée en vigueur.</p>'''),
     "/confidentialite/": ("Politique de confidentialité", f'''<h2>Données collectées</h2><p>Ce site ne contient pas de formulaire. Lorsque vous nous écrivez sur WhatsApp, nous utilisons votre numéro et vos messages uniquement pour traiter votre demande.</p>'''),
-    "/remboursement/": ("Politique de remboursement", f'''<h2>Essai avant achat</h2><p>Un essai gratuit de 24&nbsp;h, sans paiement, est proposé avant tout achat.</p><h2>Conditions de remboursement</h2><p>Dans le mois suivant l'achat, vous pouvez demander le remboursement intégral de votre abonnement. Entre 1 et 2 mois après l'achat, le remboursement est de 50 % du montant payé. Au-delà de 2 mois, aucun remboursement n'est possible. Pour demander un remboursement, contactez-nous sur <a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a>.</p>'''),
+    "/remboursement/": ("Politique de remboursement", f'''<h2>Essai avant achat</h2><p>Un essai gratuit de 24&nbsp;h, sans carte bancaire, est proposé avant tout achat.</p><h2>Conditions de remboursement</h2><p>Dans le mois suivant l'achat, vous pouvez demander le remboursement intégral de votre abonnement. Entre 1 et 2 mois après l'achat, le remboursement est de 50 % du montant payé. Au-delà de 2 mois, aucun remboursement n'est possible. Pour demander un remboursement, contactez-nous sur <a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a>.</p>'''),
 }
 for path, (name, content) in legal.items():
     body = f'''<section class="sec" style="padding-top:110px"><div class="wrap prose"><nav class="crumb"><a href="/">Accueil</a> › {name}</nav><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{name}</h1>{content}</div></section>'''
