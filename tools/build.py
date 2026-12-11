@@ -318,6 +318,24 @@ FX_CSS = r"""
 .mq-t b{color:var(--acc);margin:0 22px;font-weight:800}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(max-width:600px){.hero.fx .wrap{padding-bottom:96px}.mq-t span{font-size:.8rem;padding:12px 0}.mq-t b{margin:0 14px}}
+/* ----- comparison table IPTV vs câble / satellite ----- */
+.cmp-t td{color:var(--mut)}
+.cmp-t tbody th{color:var(--txt);font-family:Sora,Inter,sans-serif;font-size:.95rem}
+.cmp-t thead th.hl{background:var(--blue);color:var(--white)}
+.cmp-t td.hl{background:rgba(var(--blue-rgb),.16);color:var(--txt)}
+.cmp-t .ok{color:var(--blue-t);font-weight:800}
+.cmp-t .ko{color:var(--red);font-weight:800}
+@media(max-width:640px){
+.cmp{overflow:visible;border:0;border-radius:0}
+.cmp-t{min-width:0}
+.cmp-t,.cmp-t tbody,.cmp-t tr,.cmp-t th,.cmp-t td{display:block;width:100%}
+.cmp-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cmp-t tr{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.cmp-t tbody th{background:var(--card2);border-bottom:1px solid var(--line)}
+.cmp-t td{border-bottom:1px solid var(--line)}
+.cmp-t tr td:last-child{border-bottom:0}
+.cmp-t td::before{content:attr(data-label);display:block;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);margin-bottom:4px}
+}
 /* ----- split hero (text left, image right) ----- */
 .tagline{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(.98rem,1.6vw,1.12rem);letter-spacing:.01em;color:#dfe3ea}
 .tagline::before{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--tricolore)}
@@ -623,6 +641,32 @@ d12 = plan(TIERS[-1], 12)
 p1 = plan(TIERS[0], 1)
 
 # ================================================================ HOME  (seed: France IPTV)
+
+def comparison():
+    """Homepage: IPTV vs câble / satellite. Counts and price read from site-config.json."""
+    ok = '<span class="ok" role="img" aria-label="Avantage IPTV">✓</span> '
+    ko = '<span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> '
+    rows = [
+        ("Engagement", "Sans engagement, sans renouvellement automatique", "Engagement de 12 mois ou plus, en général"),
+        ("Installation", "En quelques minutes, sans technicien", "Rendez-vous avec un technicien, parabole ou décodeur à installer"),
+        ("Appareils", "Smart TV, box Android, Fire TV, smartphone, tablette, PC", "Décodeur principal, écrans supplémentaires en option"),
+        ("Chaînes et contenus", "%s chaînes, %s films et séries" % (CH, VOD), "Bouquet limité selon l’offre souscrite"),
+        ("Essai gratuit", "Essai gratuit 24&nbsp;h, sans carte bancaire", "Pas d’essai gratuit, en général"),
+        ("Prix", "Dès %s/mois, tout compris" % money(p1["price"] if p1 else MIN_PRICE), "Abonnement + location du décodeur + options"),
+        ("Mobilité", "Partout, avec une simple connexion internet", "Uniquement à l’adresse de l’abonnement"),
+    ]
+    body = "".join(
+        f'<tr><th scope="row">{c}</th><td class="hl" data-label="{esc(B)}">{ok}{a}</td>'
+        f'<td data-label="Câble / Satellite">{ko}{b}</td></tr>' for c, a, b in rows)
+    return (f'<section class="sec" id="comparatif"><div class="wrap">'
+            f'<span class="kicker">Comparatif</span><h2>IPTV ou câble / satellite : que choisir ?</h2>'
+            f'<div class="tw cmp" style="margin-top:22px"><table class="cmp-t">'
+            f'<thead><tr><th scope="col">Critère</th><th scope="col" class="hl">{esc(B)}</th><th scope="col">Câble / Satellite</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>'
+            f'<p style="margin-top:16px"><a href="/tarifs/">Voir nos tarifs</a></p>'
+            f'</div></section>')
+
+
 CUR_PAGE = "/"
 home_faq = [
     (f"Qu'est-ce que {B} ?",
@@ -652,6 +696,7 @@ home_body = (
 <ul class="list"><li>Films et séries accessibles depuis votre lecteur IPTV</li><li>Sur TV, smartphone, tablette ou ordinateur</li><li>Inclus dans toutes nos formules</li></ul></div>
 </div></section>'''
     + trust()
+    + comparison()
     + pricing("Abonnements IPTV pas chers, sans engagement",
               f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", after_cards=pay_info())
     + f'''<section class="sec alt"><div class="wrap">

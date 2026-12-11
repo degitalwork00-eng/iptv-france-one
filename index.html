@@ -175,6 +175,24 @@ td b{color:var(--txt)}
 .mq-t b{color:var(--acc);margin:0 22px;font-weight:800}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(max-width:600px){.hero.fx .wrap{padding-bottom:96px}.mq-t span{font-size:.8rem;padding:12px 0}.mq-t b{margin:0 14px}}
+/* ----- comparison table IPTV vs câble / satellite ----- */
+.cmp-t td{color:var(--mut)}
+.cmp-t tbody th{color:var(--txt);font-family:Sora,Inter,sans-serif;font-size:.95rem}
+.cmp-t thead th.hl{background:var(--blue);color:var(--white)}
+.cmp-t td.hl{background:rgba(var(--blue-rgb),.16);color:var(--txt)}
+.cmp-t .ok{color:var(--blue-t);font-weight:800}
+.cmp-t .ko{color:var(--red);font-weight:800}
+@media(max-width:640px){
+.cmp{overflow:visible;border:0;border-radius:0}
+.cmp-t{min-width:0}
+.cmp-t,.cmp-t tbody,.cmp-t tr,.cmp-t th,.cmp-t td{display:block;width:100%}
+.cmp-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cmp-t tr{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.cmp-t tbody th{background:var(--card2);border-bottom:1px solid var(--line)}
+.cmp-t td{border-bottom:1px solid var(--line)}
+.cmp-t tr td:last-child{border-bottom:0}
+.cmp-t td::before{content:attr(data-label);display:block;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);margin-bottom:4px}
+}
 /* ----- split hero (text left, image right) ----- */
 .tagline{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(.98rem,1.6vw,1.12rem);letter-spacing:.01em;color:#dfe3ea}
 .tagline::before{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--tricolore)}
@@ -211,7 +229,7 @@ td b{color:var(--txt)}
 <div class="card"><div class="ico">✕</div><h3>Sans contrat</h3><p>Vous choisissez une durée, vous payez une fois. Aucun engagement, aucune résiliation à faire.</p></div>
 <div class="card"><div class="ico">€</div><h3>Sans frais cachés</h3><p>Le prix affiché est le prix payé. Pas de frais d'activation ni de supplément ajouté au moment de commander.</p></div>
 <div class="card"><div class="ico">↻</div><h3>Sans renouvellement automatique</h3><p>À la fin de votre période, l'abonnement s'arrête. Vous renouvelez seulement si vous le décidez.</p></div>
-</div></div></section><section class="sec" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><h2>Abonnements IPTV pas chers, sans engagement</h2><p class="lead">Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à 4,17 € par mois.</p><div class="tier-h"><h3>Premium</h3><span class="mut">à partir de 14,99 €</span></div><div class="prices"><div class="pc">
+</div></div></section><section class="sec" id="comparatif"><div class="wrap"><span class="kicker">Comparatif</span><h2>IPTV ou câble / satellite : que choisir ?</h2><div class="tw cmp" style="margin-top:22px"><table class="cmp-t"><thead><tr><th scope="col">Critère</th><th scope="col" class="hl">IPTV France One</th><th scope="col">Câble / Satellite</th></tr></thead><tbody><tr><th scope="row">Engagement</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> Sans engagement, sans renouvellement automatique</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Engagement de 12 mois ou plus, en général</td></tr><tr><th scope="row">Installation</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> En quelques minutes, sans technicien</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Rendez-vous avec un technicien, parabole ou décodeur à installer</td></tr><tr><th scope="row">Appareils</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> Smart TV, box Android, Fire TV, smartphone, tablette, PC</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Décodeur principal, écrans supplémentaires en option</td></tr><tr><th scope="row">Chaînes et contenus</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> 22000+ chaînes, 50000+ films et séries</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Bouquet limité selon l’offre souscrite</td></tr><tr><th scope="row">Essai gratuit</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> Essai gratuit 24&nbsp;h, sans carte bancaire</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Pas d’essai gratuit, en général</td></tr><tr><th scope="row">Prix</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> Dès 14,99 €/mois, tout compris</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Abonnement + location du décodeur + options</td></tr><tr><th scope="row">Mobilité</th><td class="hl" data-label="IPTV France One"><span class="ok" role="img" aria-label="Avantage IPTV">✓</span> Partout, avec une simple connexion internet</td><td data-label="Câble / Satellite"><span class="ko" role="img" aria-label="Limite câble / satellite">✗</span> Uniquement à l’adresse de l’abonnement</td></tr></tbody></table></div><p style="margin-top:16px"><a href="/tarifs/">Voir nos tarifs</a></p></div></section><section class="sec" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><h2>Abonnements IPTV pas chers, sans engagement</h2><p class="lead">Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à 4,17 € par mois.</p><div class="tier-h"><h3>Premium</h3><span class="mut">à partir de 14,99 €</span></div><div class="prices"><div class="pc">
 <div class="dur">Premium · 1 mois</div>
 <div class="amt">14,99 €</div><div class="pm">paiement unique</div>
 <ul><li>1 écran</li><li>22000+ chaînes</li><li>50000+ films et séries</li><li>Sans renouvellement automatique</li></ul>
