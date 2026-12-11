@@ -1067,6 +1067,7 @@ ch_body = (
 </div></section>'''
     + ctaband()
     + trust() + steps() + reviews() + faq(ch_faq)
+    + ctaband()
 )
 write("/chaines/", page("/chaines/",
       f"Liste chaîne IPTV : {count_fr(CH)} chaînes et sport",
