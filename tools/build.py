@@ -931,7 +931,7 @@ faq_items = [
     ("Quel est l'IPTV le plus complet ?",
      f"Regardez le nombre de chaînes, le catalogue de films et séries et le guide des programmes. {B} propose {CH} chaînes et {VOD} films et séries."),
     ("Quel est le meilleur abonnement IPTV en France ?",
-     "Celui qui passe vos tests pendant l'essai, à un prix clair et sans engagement. Comparez les prix de chaque <a href=\"/tarifs/\">abonnement IPTV</a> sur notre page tarifs."),
+     "Celui qui passe vos tests pendant l'essai, à un prix clair et sans engagement. Comparez <a href=\"/tarifs/\">les prix de chaque abonnement IPTV</a> sur notre page tarifs."),
     ("Quel est le meilleur abonnement IPTV pour box Android ?",
      "Tout abonnement IPTV fonctionne sur box Android avec un bon lecteur comme TiviMate ou IPTV Smarters Pro. Choisissez la formule 4K si votre box et votre TV sont 4K."),
     ("Faut-il un VPN pour IPTV ?",
