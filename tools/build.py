@@ -79,9 +79,17 @@ def wa(msg):
     return "https://wa.me/%s?text=%s" % (WA, urllib.parse.quote(msg))
 
 
+PLAN_PREFIX = C.get("plan_prefix", "").strip()
+
+
+def plan_title(tier):
+    """Display name of a plan family (card titles, tier headings, offers, order messages)."""
+    return ("%s %s" % (PLAN_PREFIX, tier)).strip()
+
+
 def wa_plan(p):
     return wa("Bonjour, je souhaite commander l'abonnement %s %s (%s) sur %s."
-              % (p["name"], months_label(p["months"]), money(p["price"]), B))
+              % (plan_title(p["name"]), months_label(p["months"]), money(p["price"]), B))
 
 
 WA_TRIAL = wa("Bonjour, je souhaite l'essai gratuit 24h de %s. Mon appareil : " % B)
@@ -420,7 +428,7 @@ def price_card(p, popular=False):
     pmtxt = ("soit %s / mois" % money(pm)) if p["months"] > 1 else ("%s / mois" % money(pm))
     note_best = popular
     return f'''<div class="pc{' hl' if note_best else ''}">{tag}
-<div class="dur">{p["name"]} · {months_label(p["months"])}</div>
+<div class="dur">{plan_title(p["name"])} · {months_label(p["months"])}</div>
 <div class="amt">{money(p["price"])}</div><div class="pm">{pmtxt}</div>
 <ul>{li}</ul>
 <a class="btn {'btn-p' if note_best else 'btn-g'}" href="{wa_plan(p)}" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>'''
@@ -448,7 +456,7 @@ def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers
     out = [f'<section class="sec pricing-glass" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
     for t in (tiers or TIERS):
         ps = plans(t)
-        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{t}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
+        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{plan_title(t)}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
         out += [price_card(p, p["name"] == TIERS[0] and p["months"] == 12) for p in ps]
         out.append("</div>")
     out.append(after_cards)
@@ -746,7 +754,7 @@ home_body = (
     + pricing("Abonnements IPTV pas chers, sans engagement",
               f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", tiers=[TIERS[0]], after_cards=DIAMOND_BTN + pay_info())
     + f'''<section class="sec alt"><div class="wrap">
-<span class="kicker">Choisir</span><h2>{TIERS[0]} ou {TIERS[-1]} ?</h2>
+<span class="kicker">Choisir</span><h2>{plan_title(TIERS[0])} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
 <tr><td><b>Pour qui</b></td><td>Pour regarder chaînes, films et séries au meilleur prix</td><td>Pour profiter de la qualité 4K sur un téléviseur compatible</td></tr>
 <tr><td><b>Durées</b></td><td>{", ".join(months_label(p["months"]) for p in plans(TIERS[0]))}</td><td>{", ".join(months_label(p["months"]) for p in plans(TIERS[-1]))}</td></tr>
@@ -894,7 +902,7 @@ tar_body = (
     + trust() + steps() + devices() + reviews() + faq(tar_faq)
     + ctaband(("Guide d'installation", "/installation/"))
 )
-offers = [{"@type": "Offer", "name": "%s %s" % (p["name"], months_label(p["months"])), "price": "%.2f" % p["price"],
+offers = [{"@type": "Offer", "name": "%s %s" % (plan_title(p["name"]), months_label(p["months"])), "price": "%.2f" % p["price"],
            "priceCurrency": "EUR" if CUR == "€" else CUR, "availability": "https://schema.org/InStock",
            "url": BASE + "/tarifs/"} for p in C["plans"]]
 write("/tarifs/", page("/tarifs/",
