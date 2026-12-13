@@ -437,7 +437,7 @@ SEL_CSS = r"""
 JS_SEL = "(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('.psel').forEach(function(s){var g=s.nextElementSibling;if(!g||!g.classList.contains('prices'))return;var b=s.querySelectorAll('.pill'),tapped=false,timers=[];function show(btn){b.forEach(function(x){x.setAttribute('aria-pressed',x===btn?'true':'false')});g.querySelectorAll('.pc').forEach(function(c){c.classList.toggle('on',c.id===btn.getAttribute('aria-controls'))})}var d=s.querySelector('.pill[aria-pressed=\"true\"]')||b[0];show(d);g.classList.add('sel');b.forEach(function(x){x.addEventListener('click',function(){tapped=true;timers.forEach(clearTimeout);b.forEach(function(y){y.classList.remove('cue')});show(x)})});if(rm||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.disconnect();b.forEach(function(x,i){timers.push(setTimeout(function(){if(!tapped)x.classList.add('cue')},i*350))})})},{threshold:.6});io.observe(s)})})();"
 TGL_CSS = r"""
 .tgl{display:none}
-.tglw.js .tgl{display:flex;width:max-content;max-width:100%;margin:0 auto 26px;padding:5px;gap:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tglw.js .tgl{display:flex;width:max-content;max-width:100%;margin:6px auto 22px;padding:5px;gap:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .tg{font:inherit;cursor:pointer;flex:0 0 auto;white-space:nowrap;min-width:0;border:0;border-radius:999px;padding:.7em 1.3em;background:transparent;color:var(--txt);font-weight:700;font-size:.95rem;line-height:1.25;transition:background .2s,color .2s}
 .tg:hover{background:rgba(255,255,255,.08)}
 .tg[aria-pressed="true"]{background:var(--btn-red);color:#fff;box-shadow:0 10px 24px -12px rgba(var(--btn-red-rgb),.9)}
@@ -449,9 +449,13 @@ TGL_CSS = r"""
 @media(min-width:1000px){.tblk[data-n="3"] .prices{max-width:calc(75% - 4px);margin:0 auto}}
 @media(max-width:640px){.tglw.js .tgl{width:100%}.tg{flex:1 1 0;white-space:normal;padding:.65em .5em;font-size:.84rem}}
 .all-t{text-align:center;margin:18px 0 0;font-size:.95rem}
-@media(prefers-reduced-motion:reduce){.tblk.flip{animation:none}.tg{transition:none}}
+/* attention: the side you can switch to pulses its outline; the selected side glows softly */
+.tg[aria-pressed="false"]{animation:tgpulse 2.6s ease-in-out infinite}
+.tg[aria-pressed="true"]{animation:glow 3.2s ease-in-out infinite}
+@keyframes tgpulse{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}50%{box-shadow:inset 0 0 0 2px rgba(var(--red-rgb),.95),0 0 18px rgba(var(--red-rgb),.45)}}
+@media(prefers-reduced-motion:reduce){.tblk.flip,.tg[aria-pressed]{animation:none}.tg{transition:none}.tg[aria-pressed="false"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}}
 """
-JS_TGL = "(function(){document.querySelectorAll('.tglw').forEach(function(w){var bs=w.querySelectorAll('.tg');if(!bs.length)return;function sel(btn,anim){var y=window.scrollY;bs.forEach(function(x){var on=x===btn;x.setAttribute('aria-pressed',on?'true':'false');var k=document.getElementById(x.getAttribute('aria-controls'));if(!k)return;k.classList.toggle('on',on);k.classList.remove('flip');if(on&&anim){void k.offsetWidth;k.classList.add('flip')}});if(anim){void document.body.offsetHeight;if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}}bs.forEach(function(x){x.addEventListener('click',function(){if(x.getAttribute('aria-pressed')!=='true')sel(x,true)})});sel(w.querySelector('.tg[aria-pressed=\"true\"]')||bs[0],false);w.classList.add('js')})})();"
+JS_TGL = "(function(){document.querySelectorAll('.tglw').forEach(function(w){var ks=w.querySelectorAll('.tblk');if(!ks.length)return;function show(id,anim,idx){var y=window.scrollY,hadFocus=document.activeElement&&document.activeElement.classList.contains('tg');ks.forEach(function(k){var on=k.id===id;k.classList.toggle('on',on);k.classList.remove('flip');if(on&&anim){void k.offsetWidth;k.classList.add('flip')}});if(anim){void document.body.offsetHeight;if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);var nb=document.getElementById(id).querySelectorAll('.tg')[idx];if(hadFocus&&nb)nb.focus({preventScroll:true})}}w.querySelectorAll('.tg').forEach(function(x){x.addEventListener('click',function(){if(x.getAttribute('aria-pressed')==='true')return;show(x.getAttribute('aria-controls'),true,[].indexOf.call(x.parentNode.children,x))})});show(ks[0].id,false);w.classList.add('js')})})();"
 BAND_CSS = r"""
 .ctaband{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
 .ctaband p{color:var(--txt);font-size:1.05rem;font-weight:600;max-width:560px}
@@ -543,14 +547,18 @@ def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers
     if toggle:
         # Segmented Premium / Diamond switch (homepage). Shown only once JS runs; without JS the first tier shows
         # and the « Voir tous les tarifs » link leads to /tarifs/. Every card stays in the HTML.
-        btns = "".join('<button type="button" class="tg" aria-pressed="%s" aria-controls="blk-%s">%s</button>'
-                       % ("true" if i == 0 else "false", tier_id(t), plan_title(t)) for i, t in enumerate(tl))
-        out.append('<div class="tglw"><div class="tgl" role="group" aria-label="Choisir la formule">%s</div>' % btns)
+        # One copy of the switch sits in each tier block, between the heading row and the cards; the copy in the
+        # visible block shows that block's formule as selected.
+        def tgl(cur):
+            return '<div class="tgl" role="group" aria-label="Choisir la formule">%s</div>' % "".join(
+                '<button type="button" class="tg" aria-pressed="%s" aria-controls="blk-%s">%s</button>'
+                % ("true" if j == cur else "false", tier_id(x), plan_title(x)) for j, x in enumerate(tl))
+        out.append('<div class="tglw">')
     for i, t in enumerate(tl):
         ps = plans(t)
         if toggle:
             out.append(f'<div class="tblk{" tblk-alt" if i else ""}" id="blk-{tier_id(t)}" data-n="{len(ps)}">')
-        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{plan_title(t)}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div>{selector(t, ps)}<div class="prices">')
+        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{plan_title(t)}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div>{tgl(i) if toggle else ""}{selector(t, ps)}<div class="prices">')
         out += [price_card(p, p["name"] == TIERS[0] and p["months"] == 12) for p in ps]
         out.append("</div>")
         if toggle:
