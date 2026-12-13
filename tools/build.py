@@ -410,6 +410,30 @@ GENRE_CSS = r"""
 @media(max-width:900px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.ggrid{gap:10px}.gbody{padding:12px}.gbody h3{font-size:1rem}.gbody p{font-size:.86rem}}
 """
+SEL_CSS = r"""
+.psel{display:none}
+.brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.bf{background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:22px}
+.bf-k{display:block;color:#8ab8e6;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.bf h3{margin:6px 0 6px;font-size:1.25rem}.bf p{margin:0;color:#c9ced9;font-size:.93rem}
+@media(max-width:800px){.brief{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+.psel{display:block;margin:4px 0 18px}
+.psel-l{margin:0 0 10px;color:#c9ced9;font-size:.86rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.psel[data-n="3"] .pills{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pill{font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--txt);transition:background .2s,border-color .2s}
+.pill b{font-size:.95rem}.pill span{font-size:.8rem;color:#c9ced9}
+.pill[aria-pressed="true"]{background:var(--btn-red);border-color:var(--btn-red);color:#fff}
+.pill[aria-pressed="true"] span{color:#fff}
+.pill.cue{animation:pillcue .9s ease-out 1}
+.prices.sel .pc{display:none}
+.prices.sel .pc.on{display:flex}
+}
+@keyframes pillcue{0%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}40%{box-shadow:0 0 0 4px rgba(var(--red-rgb),.55),0 0 22px rgba(var(--red-rgb),.6)}100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}}
+@media(prefers-reduced-motion:reduce){.pill.cue{animation:none}.pill{transition:none}}
+"""
+JS_SEL = "(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('.psel').forEach(function(s){var g=s.nextElementSibling;if(!g||!g.classList.contains('prices'))return;var b=s.querySelectorAll('.pill'),tapped=false,timers=[];function show(btn){b.forEach(function(x){x.setAttribute('aria-pressed',x===btn?'true':'false')});g.querySelectorAll('.pc').forEach(function(c){c.classList.toggle('on',c.id===btn.getAttribute('aria-controls'))})}var d=s.querySelector('.pill[aria-pressed=\"true\"]')||b[0];show(d);g.classList.add('sel');b.forEach(function(x){x.addEventListener('click',function(){tapped=true;timers.forEach(clearTimeout);b.forEach(function(y){y.classList.remove('cue')});show(x)})});if(rm||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.disconnect();b.forEach(function(x,i){timers.push(setTimeout(function(){if(!tapped)x.classList.add('cue')},i*350))})})},{threshold:.6});io.observe(s)})})();"
 BAND_CSS = r"""
 .ctaband{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
 .ctaband p{color:var(--txt);font-size:1.05rem;font-weight:600;max-width:560px}
@@ -436,16 +460,32 @@ def tier_id(tier):
     return "offres-" + "".join(c if c.isalnum() else "-" for c in tier.lower()).strip("-")
 
 
+def card_id(p):
+    return "pc-%s-%d" % (tier_id(p["name"])[len("offres-"):], p["months"])
+
+
+def selector(t, ps):
+    """Mobile-only duration pills (12 → 1 mois). Desktop shows every card; all cards stay in the HTML."""
+    pills = "".join(
+        '<button type="button" class="pill" aria-pressed="%s" aria-controls="%s" aria-label="%s, %s par mois">'
+        '<b>%s</b><span>%s/mois</span></button>'
+        % ("true" if p["months"] == 12 else "false", card_id(p), months_label(p["months"]), money(p["price"] / p["months"]),
+           months_label(p["months"]), money(p["price"] / p["months"]))
+        for p in sorted(ps, key=lambda x: -x["months"]))
+    return ('<div class="psel" data-n="%d"><p class="psel-l">Choisissez votre durée</p>'
+            '<div class="pills" role="group" aria-label="Durée %s">%s</div></div>' % (len(ps), plan_title(t), pills))
+
+
 def price_card(p, popular=False):
     pm = p["price"] / p["months"]
     feats = ["%s chaînes" % count_fr(CH), "%s films et séries" % count_fr(VOD),
-             "Qualité 4K" if "4K" in p["name"] else "Qualité Full HD",
-             "Technologie anti-freeze", "1 écran", "Essai gratuit 24&nbsp;h", "Remboursement 100% le 1er mois"]
+             "Qualité 4K" if "4K" in p["name"] else "Qualité HD &amp; Full HD",
+             "Technologie anti-freeze", "%s uptime" % C["uptime"], "1 écran", "Support WhatsApp 24h/7j"]
     li = "".join("<li>%s</li>" % f for f in feats)
     tag = '<span class="tag">Populaire</span>' if popular else ""
     pmtxt = ("soit %s / mois" % money(pm)) if p["months"] > 1 else ("%s / mois" % money(pm))
     note_best = popular
-    return f'''<div class="pc{' hl' if note_best else ''}">{tag}
+    return f'''<div class="pc{' hl' if note_best else ''}" id="{card_id(p)}">{tag}
 <div class="dur">{plan_title(p["name"])} · {months_label(p["months"])}</div>
 <div class="amt">{money(p["price"])}</div><div class="pm">{pmtxt}</div>
 <ul>{li}</ul>
@@ -487,13 +527,25 @@ def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers
     out = [f'<section class="sec pricing-glass" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
     for t in (tiers or TIERS):
         ps = plans(t)
-        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{plan_title(t)}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div><div class="prices">')
+        out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{plan_title(t)}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div>{selector(t, ps)}<div class="prices">')
         out += [price_card(p, p["name"] == TIERS[0] and p["months"] == 12) for p in ps]
         out.append("</div>")
     out.append(after_cards)
     out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
     out.append("</div></section>")
     return "".join(out)
+
+
+def price_brief(title, intro):
+    """Compact price + guarantees block (pages without the full pricing tables)."""
+    return f'''<section class="sec pricing-glass" id="offre"><div class="wrap"><span class="kicker">Tarifs</span><h2>{title}</h2><p class="lead">{intro}</p>
+<div class="brief">
+<div class="bf"><span class="bf-k">Prix</span><h3>Dès {money(MIN_PRICE)}</h3><p>Paiement unique, sans contrat ni renouvellement automatique.</p></div>
+<div class="bf"><span class="bf-k">Essai</span><h3>Essai gratuit 24&nbsp;h</h3><p>Sans carte bancaire, à demander sur WhatsApp.</p></div>
+<div class="bf"><span class="bf-k">Garantie</span><h3>Remboursement 100% le 1er mois</h3><p>Puis 50% le 2e mois. <a href="/remboursement/">Voir les conditions</a></p></div>
+</div>
+<div class="btns" style="justify-content:center;margin-top:26px"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>
+</div></section>'''
 
 
 DEVICES = [("smart-tv-samsung", "Smart TV Samsung"), ("smart-tv-lg", "Smart TV LG"), ("box-android", "Box Android"),
@@ -572,7 +624,7 @@ REVIEWS_SHOWN = 3  # number of review cards shown on every page (first N of REVI
 
 def trust_strip():
     """Homepage: 4 reassurance points already stated elsewhere on the site (trial, no contract, refund terms, WhatsApp support)."""
-    items = ["Essai gratuit 24&nbsp;h", "Sans engagement", "Remboursé à 100% le 1er mois", "Support WhatsApp"]
+    items = ["Essai gratuit 24&nbsp;h", "Sans engagement", "Remboursé à 100% le 1er mois", "Support WhatsApp 24h/7j"]
     lis = "".join('<li><span class="tchk" aria-hidden="true">✓</span>%s</li>' % x for x in items)
     return '<section class="tstrip" aria-label="Nos engagements"><div class="wrap"><ul class="tst">%s</ul></div></section>' % lis
 
@@ -596,7 +648,7 @@ def reviews(h2="Avis clients", items=None):
         cards.append(PLACEHOLDER % (len(cards) + 1))
     return ('<section class="sec alt" id="avis"><div class="wrap">\n'
             '<span class="kicker">Avis</span><h2>' + h2 + '</h2>\n'
-            '<p class="lead">Nous publierons ici uniquement des avis de vrais clients.</p>\n'
+            '<p class="lead">Nous publions ici uniquement des avis de vrais clients.</p>\n'
             '<div class="g3" style="margin-top:24px">\n' + "\n".join(cards) + '\n</div></div></section>')
 
 
@@ -686,7 +738,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}</style>
 {lds}
 </head>
 <body>
@@ -706,7 +758,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
 </div></footer>
 <a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {esc(B)} sur WhatsApp">{WA_SVG}</a>
-<script>{JS}{JS_COUNT if 'class="hero fx' in body else ""}</script>
+<script>{JS}{JS_COUNT if 'class="hero fx' in body else ""}{JS_SEL if 'class="psel"' in body else ""}</script>
 </body>
 </html>'''
 
@@ -767,7 +819,7 @@ home_faq = [
     ("IPTV Suisse : le service fonctionne-t-il depuis la Suisse ?",
      f"{B} est pensé pour le public français. Si vous êtes en Suisse, demandez l'essai gratuit de 24&nbsp;h sur WhatsApp pour vérifier la qualité depuis votre propre connexion avant de vous abonner."),
     ("Où lire des avis IPTV France sur ce service ?",
-     "Les avis de nos clients seront publiés dans la section « Avis » de cette page. Nous n'y publions que des avis réels."),
+     "Les avis de nos clients sont publiés dans la section « Avis » de cette page. Nous n'y publions que des avis réels."),
 ]
 home_body = (
     hero("home_split", "Salon moderne avec grande télévision affichant des films et séries en IPTV",
@@ -784,7 +836,7 @@ home_body = (
     + trust()
     + comparison()
     + pricing("Abonnements IPTV pas chers, sans engagement",
-              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", tiers=[TIERS[0]], after_cards=DIAMOND_BTN + pay_info())
+              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", tiers=[TIERS[0]], after_cards=DIAMOND_BTN + pay_info(refund=True))
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Choisir</span><h2>{plan_title(TIERS[0])} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
@@ -878,7 +930,7 @@ best_body = (
 <p>Que vous passiez par une agence IPTV, un revendeur ou directement par le service, demandez toujours qui vous répondra en cas de panne. Certaines agences IPTV revendent des accès sans assurer de support. Un fournisseur IPTV France sérieux vous donne un contact joignable avant même que vous payiez.</p>
 <p>Les meilleurs IPTV France 2026 sont ceux qui passent tous ces tests, et la meilleure IPTV 2026 pour vous est celle qui reste fluide chez vous. Parmi les meilleures offres IPTV, retenez celles qui vous laissent essayer et ne vous engagent pas. Pour voir comment notre <a href="/">offre IPTV France</a> répond à chacun de ces critères, commencez par notre page d'accueil.</p>
 </div></section>'''
-    + pricing("Notre offre, critère par critère",
+    + price_brief("Notre offre, critère par critère",
               "Un abonnement IPTV 2026 clair : deux formules, plusieurs durées, aucun engagement. Notre IPTV abonnement premium reste sans contrat, quelle que soit la durée. Comparez chaque <a href=\"/tarifs/\">formule d'abonnement IPTV</a> sur notre page tarifs.")
     + trust() + devices("remote_tv", "Personne tenant une télécommande devant un téléviseur") + steps() + trial()
     + reviews() + faq(best_faq)
