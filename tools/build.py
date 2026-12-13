@@ -420,16 +420,17 @@ SEL_CSS = r"""
 @media(max-width:640px){
 .psel{display:block;margin:4px 0 18px}
 .psel-l{margin:0 0 10px;color:#c9ced9;font-size:.86rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .psel[data-n="3"] .pills{grid-template-columns:repeat(3,minmax(0,1fr))}
-.pill{font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--txt);transition:background .2s,border-color .2s}
-.pill b{font-size:.95rem}.pill span{font-size:.8rem;color:#c9ced9}
+.pill{font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--txt);transition:background .2s,border-color .2s}
+.pill b{font-size:.84rem;white-space:nowrap}.pill span{font-size:.68rem;color:#c9ced9;white-space:nowrap;letter-spacing:-.01em}
 .pill[aria-pressed="true"]{background:var(--btn-red);border-color:var(--btn-red);color:#fff}
 .pill[aria-pressed="true"] span{color:#fff}
 .pill.cue{animation:pillcue .9s ease-out 1}
 .prices.sel .pc{display:none}
 .prices.sel .pc.on{display:flex}
 }
+@media(max-width:350px){.pills{gap:4px}.pill b{font-size:.76rem}.pill span{font-size:.6rem;letter-spacing:-.02em}}
 @keyframes pillcue{0%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}40%{box-shadow:0 0 0 4px rgba(var(--red-rgb),.55),0 0 22px rgba(var(--red-rgb),.6)}100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}}
 @media(prefers-reduced-motion:reduce){.pill.cue{animation:none}.pill{transition:none}}
 """
