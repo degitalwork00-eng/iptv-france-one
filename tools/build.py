@@ -435,6 +435,23 @@ SEL_CSS = r"""
 @media(prefers-reduced-motion:reduce){.pill.cue{animation:none}.pill{transition:none}}
 """
 JS_SEL = "(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('.psel').forEach(function(s){var g=s.nextElementSibling;if(!g||!g.classList.contains('prices'))return;var b=s.querySelectorAll('.pill'),tapped=false,timers=[];function show(btn){b.forEach(function(x){x.setAttribute('aria-pressed',x===btn?'true':'false')});g.querySelectorAll('.pc').forEach(function(c){c.classList.toggle('on',c.id===btn.getAttribute('aria-controls'))})}var d=s.querySelector('.pill[aria-pressed=\"true\"]')||b[0];show(d);g.classList.add('sel');b.forEach(function(x){x.addEventListener('click',function(){tapped=true;timers.forEach(clearTimeout);b.forEach(function(y){y.classList.remove('cue')});show(x)})});if(rm||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.disconnect();b.forEach(function(x,i){timers.push(setTimeout(function(){if(!tapped)x.classList.add('cue')},i*350))})})},{threshold:.6});io.observe(s)})})();"
+TGL_CSS = r"""
+.tgl{display:none}
+.tglw.js .tgl{display:flex;width:max-content;max-width:100%;margin:0 auto 26px;padding:5px;gap:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tg{font:inherit;cursor:pointer;flex:0 0 auto;white-space:nowrap;min-width:0;border:0;border-radius:999px;padding:.7em 1.3em;background:transparent;color:var(--txt);font-weight:700;font-size:.95rem;line-height:1.25;transition:background .2s,color .2s}
+.tg:hover{background:rgba(255,255,255,.08)}
+.tg[aria-pressed="true"]{background:var(--btn-red);color:#fff;box-shadow:0 10px 24px -12px rgba(var(--btn-red-rgb),.9)}
+.tglw .tblk-alt{display:none}
+.tblk{overflow-anchor:none}
+.tglw.js .tblk{display:none}.tglw.js .tblk.on{display:block}
+.tblk.flip{animation:tflip .38s ease-out}
+@keyframes tflip{from{opacity:0;transform:perspective(900px) rotateX(-8deg) translateY(10px)}to{opacity:1;transform:none}}
+@media(min-width:1000px){.tblk[data-n="3"] .prices{max-width:calc(75% - 4px);margin:0 auto}}
+@media(max-width:640px){.tglw.js .tgl{width:100%}.tg{flex:1 1 0;white-space:normal;padding:.65em .5em;font-size:.84rem}}
+.all-t{text-align:center;margin:18px 0 0;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){.tblk.flip{animation:none}.tg{transition:none}}
+"""
+JS_TGL = "(function(){document.querySelectorAll('.tglw').forEach(function(w){var bs=w.querySelectorAll('.tg');if(!bs.length)return;function sel(btn,anim){var y=window.scrollY;bs.forEach(function(x){var on=x===btn;x.setAttribute('aria-pressed',on?'true':'false');var k=document.getElementById(x.getAttribute('aria-controls'));if(!k)return;k.classList.toggle('on',on);k.classList.remove('flip');if(on&&anim){void k.offsetWidth;k.classList.add('flip')}});if(anim){void document.body.offsetHeight;if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}}bs.forEach(function(x){x.addEventListener('click',function(){if(x.getAttribute('aria-pressed')!=='true')sel(x,true)})});sel(w.querySelector('.tg[aria-pressed=\"true\"]')||bs[0],false);w.classList.add('js')})})();"
 BAND_CSS = r"""
 .ctaband{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
 .ctaband p{color:var(--txt);font-size:1.05rem;font-weight:600;max-width:560px}
@@ -518,19 +535,28 @@ def pay_info(refund=False):
     return '<div class="mut" style="margin-top:22px;font-size:.95rem">%s</div>' % lines
 
 
-DIAMOND_BTN = ('<div class="btns" style="margin-top:22px"><a class="btn btn-s" href="/tarifs/#%s">Voir les offres %s</a></div>'
-               % (tier_id(TIERS[-1]), TIERS[-1]))
-
-
-def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers=None):
+def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers=None, toggle=False):
     intro = intro or ("Deux formules, plusieurs durées. Le prix par mois est indiqué sous chaque offre : "
                       "plus la durée est longue, plus le mois revient moins cher.")
     out = [f'<section class="sec pricing-glass" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
-    for t in (tiers or TIERS):
+    tl = tiers or TIERS
+    if toggle:
+        # Segmented Premium / Diamond switch (homepage). Shown only once JS runs; without JS the first tier shows
+        # and the « Voir tous les tarifs » link leads to /tarifs/. Every card stays in the HTML.
+        btns = "".join('<button type="button" class="tg" aria-pressed="%s" aria-controls="blk-%s">%s</button>'
+                       % ("true" if i == 0 else "false", tier_id(t), plan_title(t)) for i, t in enumerate(tl))
+        out.append('<div class="tglw"><div class="tgl" role="group" aria-label="Choisir la formule">%s</div>' % btns)
+    for i, t in enumerate(tl):
         ps = plans(t)
+        if toggle:
+            out.append(f'<div class="tblk{" tblk-alt" if i else ""}" id="blk-{tier_id(t)}" data-n="{len(ps)}">')
         out.append(f'<div class="tier-h anchor" id="{tier_id(t)}"><h3>{plan_title(t)}</h3><span class="mut">à partir de {money(min(x["price"] for x in ps))}</span></div>{selector(t, ps)}<div class="prices">')
         out += [price_card(p, p["name"] == TIERS[0] and p["months"] == 12) for p in ps]
         out.append("</div>")
+        if toggle:
+            out.append("</div>")
+    if toggle:
+        out.append('</div><p class="all-t"><a href="/tarifs/">Voir tous les tarifs</a></p>')
     out.append(after_cards)
     out.append(f'<p class="note">Essai gratuit de 24&nbsp;h, sans carte bancaire, à demander sur WhatsApp : <a href="{WA_TRIAL}" target="_blank" rel="noopener">demander mon essai</a>.</p>')
     out.append("</div></section>")
@@ -739,7 +765,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}{TGL_CSS if 'class="tglw"' in body else ""}</style>
 {lds}
 </head>
 <body>
@@ -759,7 +785,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
 </div></footer>
 <a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {esc(B)} sur WhatsApp">{WA_SVG}</a>
-<script>{JS}{JS_COUNT if 'class="hero fx' in body else ""}{JS_SEL if 'class="psel"' in body else ""}</script>
+<script>{JS}{JS_COUNT if 'class="hero fx' in body else ""}{JS_TGL if 'class="tglw"' in body else ""}{JS_SEL if 'class="psel"' in body else ""}</script>
 </body>
 </html>'''
 
@@ -837,7 +863,7 @@ home_body = (
     + trust()
     + comparison()
     + pricing("Abonnements IPTV pas chers, sans engagement",
-              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", tiers=[TIERS[0]], after_cards=DIAMOND_BTN + pay_info(refund=True))
+              f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", toggle=True, after_cards=pay_info(refund=True))
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Choisir</span><h2>{plan_title(TIERS[0])} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
