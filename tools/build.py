@@ -426,15 +426,24 @@ SEL_CSS = r"""
 .pill b{font-size:.84rem;white-space:nowrap}.pill span{font-size:.68rem;color:#c9ced9;white-space:nowrap;letter-spacing:-.01em}
 .pill[aria-pressed="true"]{background:var(--btn-red);border-color:var(--btn-red);color:#fff}
 .pill[aria-pressed="true"] span{color:#fff}
-.pill.cue{animation:pillcue .9s ease-out 1}
+/* continuous signal: a calm red halo travels 12 → 6 → 3 → 1 over the unselected pills (2.6 s per pill cycle),
+   only while the selector is on screen (.live set by JS); the selected pill keeps a slow glow */
+.pill{position:relative}
+.pill::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none}
+.psel.live .pill::after{animation:pillwave 2.6s ease-in-out infinite}
+.psel.live .pill:nth-child(2)::after{animation-delay:.65s}.psel.live .pill:nth-child(3)::after{animation-delay:1.3s}.psel.live .pill:nth-child(4)::after{animation-delay:1.95s}
+.psel.live[data-n="3"] .pill:nth-child(2)::after{animation-delay:.87s}.psel.live[data-n="3"] .pill:nth-child(3)::after{animation-delay:1.73s}
+.pill[aria-pressed="true"]::after{opacity:0}
+.psel.live .pill[aria-pressed="true"]{animation:pillsel 3.2s ease-in-out infinite}
 .prices.sel .pc{display:none}
 .prices.sel .pc.on{display:flex}
 }
 @media(max-width:350px){.pills{gap:4px}.pill b{font-size:.76rem}.pill span{font-size:.6rem;letter-spacing:-.02em}}
-@keyframes pillcue{0%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}40%{box-shadow:0 0 0 4px rgba(var(--red-rgb),.55),0 0 22px rgba(var(--red-rgb),.6)}100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}}
-@media(prefers-reduced-motion:reduce){.pill.cue{animation:none}.pill{transition:none}}
+@keyframes pillwave{0%,48%,100%{box-shadow:inset 0 0 0 0 rgba(var(--red-rgb),0),0 0 0 0 rgba(var(--red-rgb),0)}20%{box-shadow:inset 0 0 0 1.5px rgba(var(--red-rgb),.95),0 0 14px 0 rgba(var(--red-rgb),.42)}}
+@keyframes pillsel{0%,100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0),0 6px 16px -8px rgba(var(--red-rgb),.55)}50%{box-shadow:0 0 0 3px rgba(var(--red-rgb),.22),0 8px 22px -6px rgba(var(--red-rgb),.75)}}
+@media(prefers-reduced-motion:reduce){.psel .pill,.psel.live .pill,.psel.live .pill::after{animation:none!important}.pill{transition:none}}
 """
-JS_SEL = "(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('.psel').forEach(function(s){var g=s.nextElementSibling;if(!g||!g.classList.contains('prices'))return;var b=s.querySelectorAll('.pill'),tapped=false,timers=[];function show(btn){b.forEach(function(x){x.setAttribute('aria-pressed',x===btn?'true':'false')});g.querySelectorAll('.pc').forEach(function(c){c.classList.toggle('on',c.id===btn.getAttribute('aria-controls'))})}var d=s.querySelector('.pill[aria-pressed=\"true\"]')||b[0];show(d);g.classList.add('sel');b.forEach(function(x){x.addEventListener('click',function(){tapped=true;timers.forEach(clearTimeout);b.forEach(function(y){y.classList.remove('cue')});show(x)})});if(rm||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.disconnect();b.forEach(function(x,i){timers.push(setTimeout(function(){if(!tapped)x.classList.add('cue')},i*350))})})},{threshold:.6});io.observe(s)})})();"
+JS_SEL = "(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('.psel').forEach(function(s){var g=s.nextElementSibling;if(!g||!g.classList.contains('prices'))return;var b=s.querySelectorAll('.pill');function show(btn){b.forEach(function(x){x.setAttribute('aria-pressed',x===btn?'true':'false')});g.querySelectorAll('.pc').forEach(function(c){c.classList.toggle('on',c.id===btn.getAttribute('aria-controls'))})}var d=s.querySelector('.pill[aria-pressed=\"true\"]')||b[0];show(d);g.classList.add('sel');b.forEach(function(x){x.addEventListener('click',function(){show(x)})});if(rm)return;if(!('IntersectionObserver' in window)){s.classList.add('live');return}new IntersectionObserver(function(es){es.forEach(function(e){s.classList.toggle('live',e.isIntersecting)})}).observe(s)})})();"
 TGL_CSS = r"""
 .tgl{display:none}
 .tglw.js .tgl{display:flex;width:max-content;max-width:100%;margin:6px auto 22px;padding:5px;gap:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}

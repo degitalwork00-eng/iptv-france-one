@@ -195,13 +195,22 @@ td b{color:var(--txt)}
 .pill b{font-size:.84rem;white-space:nowrap}.pill span{font-size:.68rem;color:#c9ced9;white-space:nowrap;letter-spacing:-.01em}
 .pill[aria-pressed="true"]{background:var(--btn-red);border-color:var(--btn-red);color:#fff}
 .pill[aria-pressed="true"] span{color:#fff}
-.pill.cue{animation:pillcue .9s ease-out 1}
+/* continuous signal: a calm red halo travels 12 → 6 → 3 → 1 over the unselected pills (2.6 s per pill cycle),
+   only while the selector is on screen (.live set by JS); the selected pill keeps a slow glow */
+.pill{position:relative}
+.pill::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none}
+.psel.live .pill::after{animation:pillwave 2.6s ease-in-out infinite}
+.psel.live .pill:nth-child(2)::after{animation-delay:.65s}.psel.live .pill:nth-child(3)::after{animation-delay:1.3s}.psel.live .pill:nth-child(4)::after{animation-delay:1.95s}
+.psel.live[data-n="3"] .pill:nth-child(2)::after{animation-delay:.87s}.psel.live[data-n="3"] .pill:nth-child(3)::after{animation-delay:1.73s}
+.pill[aria-pressed="true"]::after{opacity:0}
+.psel.live .pill[aria-pressed="true"]{animation:pillsel 3.2s ease-in-out infinite}
 .prices.sel .pc{display:none}
 .prices.sel .pc.on{display:flex}
 }
 @media(max-width:350px){.pills{gap:4px}.pill b{font-size:.76rem}.pill span{font-size:.6rem;letter-spacing:-.02em}}
-@keyframes pillcue{0%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}40%{box-shadow:0 0 0 4px rgba(var(--red-rgb),.55),0 0 22px rgba(var(--red-rgb),.6)}100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0)}}
-@media(prefers-reduced-motion:reduce){.pill.cue{animation:none}.pill{transition:none}}
+@keyframes pillwave{0%,48%,100%{box-shadow:inset 0 0 0 0 rgba(var(--red-rgb),0),0 0 0 0 rgba(var(--red-rgb),0)}20%{box-shadow:inset 0 0 0 1.5px rgba(var(--red-rgb),.95),0 0 14px 0 rgba(var(--red-rgb),.42)}}
+@keyframes pillsel{0%,100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0),0 6px 16px -8px rgba(var(--red-rgb),.55)}50%{box-shadow:0 0 0 3px rgba(var(--red-rgb),.22),0 8px 22px -6px rgba(var(--red-rgb),.75)}}
+@media(prefers-reduced-motion:reduce){.psel .pill,.psel.live .pill,.psel.live .pill::after{animation:none!important}.pill{transition:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://iptvfranceone.com/"}, {"@type": "ListItem", "position": 2, "name": "Meilleur IPTV France", "item": "https://iptvfranceone.com/meilleur-iptv-france/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quel est le meilleur IPTV en France ?", "acceptedAnswer": {"@type": "Answer", "text": "Il n'existe pas de réponse unique : le meilleur IPTV est celui qui reste stable chez vous, aux heures de forte affluence, sur votre appareil. Le seul vrai test est l'essai : avec l'essai gratuit de 24 h, vous vérifiez par vous-même avant de payer."}}, {"@type": "Question", "name": "Comment reconnaître un bon fournisseur IPTV ?", "acceptedAnswer": {"@type": "Answer", "text": "Un bon fournisseur IPTV propose un essai gratuit, affiche des prix clairs, ne vous engage pas dans un contrat, ne renouvelle pas l'abonnement sans votre accord et répond quand vous avez un problème."}}, {"@type": "Question", "name": "Quel est le meilleur abonnement IPTV : 3, 6 ou 12 mois ?", "acceptedAnswer": {"@type": "Answer", "text": "Le prix par mois baisse avec la durée. Chez IPTV France One, la formule Premium 12 mois revient à 4,17 € par mois, contre 14,99 € pour un seul mois."}}, {"@type": "Question", "name": "Le meilleur IPTV est-il forcément le plus cher ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Un prix élevé ne garantit pas la stabilité, et un prix très bas sans essai ni contact est un signal d'alerte. Comparez sur les critères de cette page."}}, {"@type": "Question", "name": "Les meilleures offres IPTV proposent-elles un essai gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "C'est un bon indicateur. Un fournisseur sûr de sa qualité vous laisse tester. Notre essai dure 24 h, sans carte bancaire."}}]}</script>
 </head>
