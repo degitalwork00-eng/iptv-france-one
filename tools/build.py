@@ -752,6 +752,85 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
 
 NO_NUMBER_PAGES = {"/mentions-legales/", "/confidentialite/", "/remboursement/"}  # pages where the WhatsApp number must not appear as text
 
+# ---- WhatsApp choice popup (all pages). Triggers: WhatsApp buttons (.btn wa.me links except the pricing
+# « Commander » buttons, which stay direct) + floating button; auto-opens once per session at 70% scroll
+# except on legal pages. Without JS every button keeps its normal wa.me link.
+WA_POP_OPTS = [
+    ("Avant de vous abonner", [
+        ("info", "Renseignement / Essai gratuit 24h", "",
+         "Bonjour IPTV France One, je souhaite un renseignement / un essai gratuit 24h."),
+        ("cart", "Achat / Renouvellement", "",
+         "Bonjour IPTV France One, je souhaite acheter / renouveler mon abonnement."),
+    ]),
+    ("Déjà abonné", [
+        ("help", "Assistance sur mon accès", "Problème de connexion, codes perdus...",
+         "Bonjour IPTV France One, j'ai besoin d'assistance sur mon accès."),
+        ("bug", "Signaler un bug", "",
+         "Bonjour IPTV France One, je souhaite signaler un bug."),
+    ]),
+]
+WP_ICONS = {
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',
+    "cart": '<path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+    "help": '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>',
+    "bug": '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 2M15 5l-1.5 2M3 12h4M17 12h4M4 18l3-1.5M20 18l-3-1.5"/>',
+}
+
+
+def wa_popup():
+    secs = ""
+    for label, opts in WA_POP_OPTS:
+        items = ""
+        for ic, title, sub, msg in opts:
+            items += ('<a class="wp-opt" href="%s" target="_blank" rel="noopener">'
+                      '<span class="wp-ic" aria-hidden="true"><svg viewBox="0 0 24 24">%s</svg></span>'
+                      '<span class="wp-tx"><b>%s</b>%s</span><span class="wp-ch" aria-hidden="true">›</span></a>'
+                      % (wa(msg), WP_ICONS[ic], esc(title), ('<small>%s</small>' % esc(sub)) if sub else ""))
+        secs += '<p class="wp-sec">%s</p><div class="wp-list">%s</div>' % (esc(label), items)
+    return ('<div class="wp" id="wa-pop" hidden><div class="wp-bd" data-wp-close></div>'
+            '<div class="wp-box" role="dialog" aria-modal="true" aria-labelledby="wp-t" aria-describedby="wp-d" tabindex="-1">'
+            '<button type="button" class="wp-x" data-wp-close aria-label="Fermer">×</button>'
+            '<div class="wp-hd"><img src="/favicon.svg" alt="" width="40" height="40"><div><b>%s</b>'
+            '<span class="wp-st"><i aria-hidden="true"></i>Support WhatsApp 24h/7j</span></div></div>'
+            '<h2 id="wp-t">Comment pouvons-nous vous aider&nbsp;?</h2>'
+            '<p id="wp-d" class="wp-sub">Choisissez une option pour être mis en relation avec le bon service.</p>%s</div></div>'
+            % (esc(B), secs))
+
+
+WP_CSS = r"""
+.wp[hidden]{display:none}
+.wp{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+html.wp-open{overflow:hidden}
+.wp-bd{position:absolute;inset:0;background:rgba(3,4,8,.7);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.wp-box{position:relative;width:100%;max-width:470px;max-height:calc(100vh - 40px);overflow:auto;overscroll-behavior:contain;padding:24px 22px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(var(--red-rgb),.10),rgba(255,255,255,.04) 40%),rgba(14,16,23,.86);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px -20px rgba(0,0,0,.85),0 0 0 1px rgba(var(--red-rgb),.12);animation:wpin .26s ease-out;outline:none}
+.wp-box::before{content:"";position:absolute;left:24px;right:24px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+.wp-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.wp-x:hover{background:rgba(255,255,255,.12)}
+.wp-hd{display:flex;align-items:center;gap:12px;padding-right:44px}
+.wp-hd img{border-radius:12px;flex:none}
+.wp-hd b{display:block;font-family:Sora,Inter,sans-serif;font-size:1.02rem}
+.wp-st{display:flex;align-items:center;gap:7px;color:#c9ced9;font-size:.84rem;margin-top:2px}
+.wp-st i{width:9px;height:9px;border-radius:50%;background:#25D366;box-shadow:0 0 0 3px rgba(37,211,102,.22)}
+.wp h2{font-size:1.32rem;margin:20px 0 6px;line-height:1.25}
+.wp-sub{color:#c9ced9;margin:0 0 6px;font-size:.95rem}
+.wp-sec{margin:18px 0 8px;color:#ff9b92;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.wp-list{display:grid;gap:8px}
+.wp-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--txt);text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.wp-opt:hover,.wp-opt:focus-visible{border-color:rgba(var(--red-rgb),.85);background:rgba(var(--red-rgb),.10);transform:translateX(2px);text-decoration:none}
+.wp-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--red-rgb),.16)}
+.wp-ic svg{width:22px;height:22px;fill:none;stroke:#ff9b92;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wp-tx{flex:1;min-width:0}.wp-tx b{display:block;font-size:.98rem}.wp-tx small{display:block;color:#c9ced9;font-size:.82rem;margin-top:2px}
+.wp-ch{color:#c9ced9;font-size:1.5rem;line-height:1}
+@keyframes wpin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes wpup{from{transform:translateY(100%)}to{transform:none}}
+@media(max-width:640px){.wp{align-items:flex-end;padding:0}.wp-box{max-width:none;max-height:88vh;border-radius:24px 24px 0 0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));animation:wpup .3s ease-out;border-bottom:0}
+.wp-box::before{left:50%;right:auto;width:44px;margin-left:-22px;top:9px;height:4px;border-radius:3px;background:rgba(255,255,255,.28)}
+.wp h2{font-size:1.18rem;margin-top:16px}.wp-opt{padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){.wp-box{animation:none}.wp-opt{transition:none}.wp-opt:hover,.wp-opt:focus-visible{transform:none}}
+"""
+JS_POP = "(function(){var d=document.getElementById('wa-pop');if(!d)return;var box=d.querySelector('.wp-box'),last=null,K='ifo_wa_pop';function seen(){try{return sessionStorage.getItem(K)==='1'}catch(e){return false}}function mark(){try{sessionStorage.setItem(K,'1')}catch(e){}}function f(){return [].slice.call(box.querySelectorAll('a[href],button'))}function key(e){if(e.key==='Escape'){e.preventDefault();close();return}if(e.key!=='Tab')return;var a=f(),i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&(i===a.length-1||i<0)){e.preventDefault();a[0].focus()}}function open(){if(!d.hidden)return;last=document.activeElement;d.hidden=false;document.documentElement.classList.add('wp-open');mark();var o=box.querySelector('.wp-opt');(o||box).focus({preventScroll:true});document.addEventListener('keydown',key)}function close(){if(d.hidden)return;d.hidden=true;document.documentElement.classList.remove('wp-open');document.removeEventListener('keydown',key);if(last&&last.focus&&last!==document.body)last.focus({preventScroll:true})}d.querySelectorAll('[data-wp-close]').forEach(function(x){x.addEventListener('click',close)});d.querySelectorAll('.wp-opt').forEach(function(x){x.addEventListener('click',function(){setTimeout(close,60)})});document.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest('a[href^=\"https://wa.me/\"]');if(!a||d.contains(a))return;if(!(a.classList.contains('wa-f')||(a.classList.contains('btn')&&!a.classList.contains('btn-slim'))))return;e.preventDefault();open()});window.waPop=open;if(document.body.hasAttribute('data-wp-noauto'))return;function chk(){if(seen()){window.removeEventListener('scroll',chk);return}var h=document.documentElement.scrollHeight-window.innerHeight;if(h>0&&window.scrollY/h>=0.7){window.removeEventListener('scroll',chk);open()}}window.addEventListener('scroll',chk,{passive:true})})();"
+WP_NOAUTO = {u for u, n in LEGAL}
+
 
 def page(path, title, desc, body, ld=(), og_img="screen_room"):
     wa_label = "WhatsApp"  # footer button: no visible number on any page (link still goes to wa.me/<number>)
@@ -782,10 +861,10 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}{TGL_CSS if 'class="tglw"' in body else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}{WP_CSS}{TGL_CSS if 'class="tglw"' in body else ""}</style>
 {lds}
 </head>
-<body>
+<body{' data-wp-noauto' if path in WP_NOAUTO else ''}>
 <header class="hd"><div class="wrap"><a class="logo" href="/">{esc(B)}<span>.</span></a>
 <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
 <nav class="nav" aria-label="Navigation principale">{nav}<a class="btn btn-p cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
@@ -802,7 +881,8 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <div class="bar"><span>© {datetime.date.today().year} {esc(B)}</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité {UP}</span></div>
 </div></footer>
 <a class="wa-f" href="{WA_INFO}" target="_blank" rel="noopener" aria-label="Contacter {esc(B)} sur WhatsApp">{WA_SVG}</a>
-<script>{JS}{JS_COUNT if 'class="hero fx' in body else ""}{JS_TGL if 'class="tglw"' in body else ""}{JS_SEL if 'class="psel"' in body else ""}</script>
+{wa_popup()}
+<script>{JS}{JS_POP}{JS_COUNT if 'class="hero fx' in body else ""}{JS_TGL if 'class="tglw"' in body else ""}{JS_SEL if 'class="psel"' in body else ""}</script>
 </body>
 </html>'''
 
