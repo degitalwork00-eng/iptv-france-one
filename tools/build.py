@@ -958,9 +958,9 @@ home_body = (
 <ul class="list"><li>Films et séries accessibles depuis votre lecteur IPTV</li><li>Sur TV, smartphone, tablette ou ordinateur</li><li>Inclus dans toutes nos formules</li></ul></div>
 </div></section>'''
     + trust()
-    + comparison()
     + pricing("Abonnements IPTV pas chers, sans engagement",
               f"Que vous cherchiez une IPTV abonnement 12 mois, une IPTV abonnement pas cher ou un simple mois pour essayer, nos abonnements IPTV restent sans engagement. L'abonnement IPTV pas cher par excellence : la formule 12 mois, qui revient à {money(p12['price']/12)} par mois.", toggle=True, after_cards=pay_info(refund=True))
+    + comparison()
     + f'''<section class="sec alt"><div class="wrap">
 <span class="kicker">Choisir</span><h2>{plan_title(TIERS[0])} ou {TIERS[-1]} ?</h2>
 <div class="tw" style="margin-top:22px"><table><thead><tr><th></th><th>{TIERS[0]}</th><th>{TIERS[-1]}</th></tr></thead><tbody>
