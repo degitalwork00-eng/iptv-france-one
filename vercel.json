@@ -3,7 +3,23 @@
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "www.iptvfranceone.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.iptvfranceone.com"
+        }
+      ],
+      "destination": "https://iptvfranceone.com/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "iptv-france-one.vercel.app"
+        }
+      ],
       "destination": "https://iptvfranceone.com/$1",
       "statusCode": 301
     }
