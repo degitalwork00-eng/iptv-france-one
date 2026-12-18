@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct</title>
+<meta name="description" content="Installez IPTV Smarters Pro sur TV ou mobile, choisissez entre Xtream Codes et M3U et corrigez une erreur de connexion ou un guide TV vide.">
+<link rel="canonical" href="https://iptvfranceone.com/blog/iptv-smarters-pro/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="IPTV France One">
+<meta property="og:title" content="IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct">
+<meta property="og:description" content="Installez IPTV Smarters Pro sur TV ou mobile, choisissez entre Xtream Codes et M3U et corrigez une erreur de connexion ou un guide TV vide.">
+<meta property="og:url" content="https://iptvfranceone.com/blog/iptv-smarters-pro/">
+<meta property="og:image" content="https://iptvfranceone.com/assets/blog/iptv-smarters-pro.webp">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-18">
+<meta property="article:section" content="Guides">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080b;--bg2:#0c0e14;--card:#12151d;--card2:#171b25;--line:#242a39;--txt:#eef0f5;--mut:#a4abbb;--blue:#0055A4;--white:#FFFFFF;--red:#EF4135;--btn-red:#D92D20;--btn-red-rgb:217,45,32;--blue-t:#4C88BF;--blue-rgb:0,85,164;--red-rgb:239,65,53;--tricolore:linear-gradient(90deg,var(--blue) 0 33.34%,var(--white) 33.34% 66.67%,var(--red) 66.67% 100%);--acc:var(--red);--acc2:var(--blue-t);--ok:var(--blue-t);--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5.4vw,3.6rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:750;margin-bottom:.6em}
+h3{font-size:1.15rem;font-weight:700;margin-bottom:.4em}
+p+p{margin-top:.8em}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 20px}
+.sec{padding:76px 0}.sec.alt{background:var(--bg2)}
+.kicker{display:inline-block;color:var(--acc2);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8em}
+.lead{color:var(--mut);font-size:1.08rem;max-width:760px}
+.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.9em 1.4em;border-radius:999px;font-weight:700;border:1px solid transparent;transition:transform .15s,box-shadow .15s,background .15s;text-decoration:none!important;text-align:center}
+.btn:hover{transform:translateY(-2px)}
+.btn-p{background:var(--btn-red);color:var(--white);box-shadow:0 10px 30px -10px rgba(var(--btn-red-rgb),.65)}
+.btn-s{background:var(--blue);color:var(--white);box-shadow:0 10px 30px -10px rgba(var(--blue-rgb),.8)}
+.btn-g{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--txt)}
+.btn-wa{background:var(--btn-red);color:var(--white)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+/* header */
+.hd{position:sticky;top:0;z-index:50;background:rgba(7,8,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--red)}
+.hd .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.logo{font-family:Sora,sans-serif;font-weight:800;font-size:1.15rem;color:var(--txt)!important;white-space:nowrap;text-decoration:none!important}
+.logo span{color:var(--acc)}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{color:var(--mut);padding:8px 12px;border-radius:10px;font-weight:600;font-size:.94rem;text-decoration:none}
+.nav a:hover,.nav a[aria-current]{color:var(--txt);background:rgba(255,255,255,.06)}
+.nav .btn{padding:.6em 1.1em;margin-left:8px;color:#fff}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:44px;height:40px;font-size:1.2rem;cursor:pointer}
+@media(min-width:921px) and (max-width:1060px){.nav{gap:2px}.nav a{padding:8px 8px;font-size:.9rem}}
+@media(max-width:920px){.burger{display:block}.nav{position:absolute;top:69px;left:0;right:0;flex-direction:column;align-items:stretch;background:#0a0c11;border-bottom:1px solid var(--line);padding:12px 20px 20px;display:none}.nav.open{display:flex}.nav a{padding:12px}.nav .btn{margin:8px 0 0}}
+/* hero */
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.9) brightness(.62)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,8,11,.35) 0%,rgba(7,8,11,.55) 45%,var(--bg) 100%),radial-gradient(80% 60% at 15% 80%,rgba(var(--blue-rgb),.22),transparent 70%)}
+.hero .wrap{padding-top:120px;padding-bottom:64px}
+.hero p.lead{color:#cfd3dd;margin-top:18px}
+.hero.sm{min-height:min(62vh,560px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:38px;max-width:880px}
+.stat{background:rgba(18,21,29,.72);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(6px)}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:1.45rem;color:#fff}
+.stat span{color:var(--mut);font-size:.86rem}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+/* grids & cards */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.g2{grid-template-columns:1fr;gap:28px}.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card p{color:var(--mut)}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--red-rgb),.14);color:var(--acc);font-size:1.3rem;margin-bottom:14px}
+.ph{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:var(--card)}
+.ph img{width:100%;height:100%;object-fit:cover;filter:brightness(.85) saturate(.95)}
+.list{list-style:none;margin-top:16px}
+.list li{padding-left:28px;position:relative;margin:.5em 0;color:var(--mut)}
+.list li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+/* pricing */
+.tier-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:34px 0 14px}
+.tier-h h3{font-size:1.35rem;margin:0}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.pricing-glass{background:radial-gradient(55% 45% at 12% 28%,rgba(var(--blue-rgb),.24),transparent 70%),radial-gradient(45% 40% at 92% 78%,rgba(var(--red-rgb),.14),transparent 70%)}
+.pc{position:relative;background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:30px 22px 22px;display:flex;flex-direction:column;box-shadow:0 24px 60px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.pc.hl{background:rgba(var(--blue-rgb),.18);border-color:rgba(76,136,191,.7);box-shadow:0 28px 70px -30px rgba(var(--blue-rgb),.75),inset 0 1px 0 rgba(255,255,255,.1)}
+@media(min-width:901px){.pc.hl{transform:translateY(-6px)}}
+.pc .tag{position:absolute;top:-12px;left:22px;background:var(--btn-red);color:var(--white);font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.pc .dur{color:var(--mut);font-weight:600}
+.pc .amt{font-family:Sora,sans-serif;font-size:2.5rem;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+.pc .pm{color:#8ab8e6;font-weight:600;font-size:.92rem}
+.pc ul{list-style:none;margin:16px 0 20px;flex:1}
+.pc li{color:#c9ced9;font-size:.93rem;padding:4px 0 4px 24px;position:relative}
+.pc li::before{content:"✓";position:absolute;left:0;color:var(--ok)}
+.pc .pc-cta{text-align:center;margin-top:auto}
+.pc .btn-slim{display:inline-flex;width:auto;padding:.62em 1.45em;font-size:.95rem;gap:.5em;transition:transform .18s,box-shadow .18s,filter .18s}
+.pc .btn-slim svg{width:1.15em;height:1.15em;fill:currentColor;flex:none}
+.pc .btn-slim:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 30px -12px rgba(var(--btn-red-rgb),.8)}
+.payrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;margin-top:16px;min-height:20px}
+.payrow span{display:inline-flex;align-items:center;height:20px}
+.payrow img{display:block;opacity:.92}
+.payrow .tts{height:20px;padding:0 7px;border:1px solid rgba(255,255,255,.55);border-radius:5px;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;letter-spacing:.02em;white-space:nowrap}
+.ft .paysec{border-top:1px solid var(--line);margin-top:34px;padding-top:22px;text-align:center}
+.ft .paysec p{margin:0 0 10px;color:#c9ced9;font-weight:600;font-size:.9rem}
+.ft .paysec .payrow{margin-top:0}
+@media(prefers-reduced-motion:reduce){.pc .btn-slim,.pc .btn-slim:hover{transition:none;transform:none}}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--card2);font-family:Sora,sans-serif;font-size:.92rem}
+td{color:var(--mut)}tr:last-child td{border-bottom:0}
+td b{color:var(--txt)}
+/* steps */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--btn-red);color:#fff;font-weight:800;font-family:Sora,sans-serif;margin-bottom:14px}
+.step p{color:var(--mut)}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+/* devices */
+.dev{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dev span,.dev a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem}
+.dev a{color:var(--txt);text-decoration:none;transition:border-color .15s,background .15s}.dev a:hover{border-color:var(--acc2);background:var(--card2);text-decoration:none}
+.anchor{scroll-margin-top:84px}
+.dev a.dl{display:inline-flex;align-items:center;gap:8px}.dev a.dl small{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2)}
+.dev a.dl small::before{content:"↓ "}
+.ol{margin:12px 0 0 1.2em;color:var(--mut)}.ol li{margin:.45em 0;padding-left:4px}
+/* reviews */
+.rv{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--mut);background:rgba(255,255,255,.015);min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem}
+/* faq */
+.faq{max-width:860px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.faq summary{cursor:pointer;padding:18px 52px 18px 20px;font-weight:700;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--acc2)}
+.faq details[open] summary::after{content:"–"}
+.faq .ans{padding:0 20px 20px;color:var(--mut)}
+/* cta band */
+.cta{position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--line);isolation:isolate;padding:56px 36px}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.4)}
+.cta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,8,11,.92),rgba(7,8,11,.45))}
+.cta p{color:#cfd3dd;max-width:620px}
+@media(max-width:600px){.cta{padding:40px 22px}}
+.prose{max-width:820px}
+.prose h2{margin-top:1.6em}.prose h3{margin-top:1.3em}
+.prose p,.prose li{color:var(--mut)}
+.prose ul,.prose ol{margin:.8em 0 .8em 1.3em}
+.note{border-left:3px solid var(--acc2);background:rgba(var(--blue-rgb),.10);padding:14px 18px;border-radius:0 12px 12px 0;color:var(--mut);margin-top:18px}
+.crumb{font-size:.86rem;color:var(--mut);margin-bottom:14px}.crumb a{color:var(--mut)}
+/* footer */
+.ft{position:relative;padding:56px 0 30px;background:#05060a;margin-top:0}
+.ft .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+.ft h3{font-family:Sora,sans-serif;font-size:1rem;font-weight:700;line-height:1.65;letter-spacing:normal;margin:0 0 12px}
+.ft a{display:block;color:var(--mut);padding:3px 0}
+/* footer WhatsApp button: straight, normal button padding, WhatsApp green */
+.ft a.btn-ft{display:inline-flex;align-items:center;gap:.6em;padding:1em 2em;border-radius:999px;background:#25D366;color:#052e16;font-size:1.05rem;font-weight:800;text-decoration:none;box-shadow:0 12px 28px -14px rgba(37,211,102,.75);transition:transform .18s,box-shadow .18s,filter .18s}
+.ft a.btn-ft svg{width:1.4em;height:1.4em;fill:#052e16;flex:none}
+.ft a.btn-ft:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 16px 32px -14px rgba(37,211,102,.9);text-decoration:none}
+.ft p{color:var(--mut);font-size:.93rem}
+.ft .bar{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--mut);font-size:.85rem}
+@media(max-width:800px){.ft .cols{grid-template-columns:1fr}}
+.wa-f{position:fixed;right:18px;bottom:18px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px -6px rgba(0,0,0,.6),0 4px 14px -4px rgba(37,211,102,.55);transition:transform .18s}
+.wa-f::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(37,211,102,.55);z-index:-1;pointer-events:none;animation:waring 2.6s ease-out infinite}
+.wa-f:hover{transform:scale(1.06)}
+.wa-f svg{width:34px;height:34px;fill:#052e16}
+@keyframes waring{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
+/* primary CTAs: soft glow pulse + shine sweep every few seconds. The shine runs along the top and bottom edges only (masked out behind the text), so white text stays >=4.5:1 */
+.cta-x{position:relative;overflow:hidden;isolation:isolate;animation:glow 3.2s ease-in-out infinite}
+.cta-x::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.4),transparent);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 10%,transparent 24%,transparent 76%,#000 90%,#000 100%);mask-image:linear-gradient(180deg,#000 0,#000 10%,transparent 24%,transparent 76%,#000 90%,#000 100%);transform:translateX(-160%) skewX(-12deg);animation:shine 4.8s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(var(--red-rgb),0),0 8px 24px -10px rgba(var(--red-rgb),.6)}50%{box-shadow:0 0 0 7px rgba(var(--red-rgb),.18),0 10px 34px -6px rgba(var(--red-rgb),.85)}}
+@keyframes shine{0%,62%{transform:translateX(-160%) skewX(-12deg)}86%,100%{transform:translateX(330%) skewX(-12deg)}}
+@media(prefers-reduced-motion:reduce){.cta-x,.wa-f::before{animation:none!important}.cta-x::after,.wa-f::before{display:none}.ft a.btn-ft,.ft a.btn-ft:hover,.wa-f,.wa-f:hover{transition:none;transform:none}}
+
+.wp[hidden]{display:none}
+.wp{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+html.wp-open{overflow:hidden}
+.wp-bd{position:absolute;inset:0;background:rgba(3,4,8,.7);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.wp-box{position:relative;width:100%;max-width:470px;max-height:calc(100vh - 40px);overflow:auto;overscroll-behavior:contain;padding:24px 22px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(var(--red-rgb),.10),rgba(255,255,255,.04) 40%),rgba(14,16,23,.86);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px -20px rgba(0,0,0,.85),0 0 0 1px rgba(var(--red-rgb),.12);animation:wpin .26s ease-out;outline:none}
+.wp-box::before{content:"";position:absolute;left:24px;right:24px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+.wp-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.wp-x:hover{background:rgba(255,255,255,.12)}
+.wp-hd{display:flex;align-items:center;gap:12px;padding-right:44px}
+.wp-hd img{border-radius:12px;flex:none}
+.wp-hd b{display:block;font-family:Sora,Inter,sans-serif;font-size:1.02rem}
+.wp-st{display:flex;align-items:center;gap:7px;color:#c9ced9;font-size:.84rem;margin-top:2px}
+.wp-st i{width:9px;height:9px;border-radius:50%;background:#25D366;box-shadow:0 0 0 3px rgba(37,211,102,.22)}
+.wp h2{font-size:1.32rem;margin:20px 0 6px;line-height:1.25}
+.wp-sub{color:#c9ced9;margin:0 0 6px;font-size:.95rem}
+.wp-sec{margin:18px 0 8px;color:#ff9b92;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.wp-list{display:grid;gap:8px}
+.wp-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--txt);text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.wp-opt:hover,.wp-opt:focus-visible{border-color:rgba(var(--red-rgb),.85);background:rgba(var(--red-rgb),.10);transform:translateX(2px);text-decoration:none}
+.wp-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--red-rgb),.16)}
+.wp-ic svg{width:22px;height:22px;fill:none;stroke:#ff9b92;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wp-tx{flex:1;min-width:0}.wp-tx b{display:block;font-size:.98rem}.wp-tx small{display:block;color:#c9ced9;font-size:.82rem;margin-top:2px}
+.wp-ch{color:#c9ced9;font-size:1.5rem;line-height:1}
+@keyframes wpin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes wpup{from{transform:translateY(100%)}to{transform:none}}
+@media(max-width:640px){.wp{align-items:flex-end;padding:0}.wp-box{max-width:none;max-height:88vh;border-radius:24px 24px 0 0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));animation:wpup .3s ease-out;border-bottom:0}
+.wp-box::before{left:50%;right:auto;width:44px;margin-left:-22px;top:9px;height:4px;border-radius:3px;background:rgba(255,255,255,.28)}
+.wp h2{font-size:1.18rem;margin-top:16px}.wp-opt{padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){.wp-box{animation:none}.wp-opt{transition:none}.wp-opt:hover,.wp-opt:focus-visible{transform:none}}
+
+.blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+@media(max-width:980px){.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.blog-grid{grid-template-columns:minmax(0,1fr)}}
+.blog-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.blog-card-img img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.blog-card-body{padding:18px 20px 22px}
+.blog-card h2,.blog-card h3{font-size:1.12rem;margin:8px 0 8px;line-height:1.3}.blog-card h2 a,.blog-card h3 a{color:var(--txt);text-decoration:none}.blog-card h2 a:hover,.blog-card h3 a:hover{text-decoration:underline}
+.blog-card p{color:var(--mut);margin:0;font-size:.95rem}
+.blog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.84rem;color:var(--mut)}
+.blog-cat{color:var(--acc2);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.76rem}
+.blog-empty{margin-top:30px;max-width:640px}
+.blog-head{padding-top:110px}
+.blog-art h1{font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.15}
+.blog-art .blog-meta{margin:14px 0 22px}
+.blog-hero{margin:0 0 26px}.blog-hero img{display:block;width:100%;height:auto;border-radius:var(--r);aspect-ratio:16/9;object-fit:cover}
+.blog-art .prose a:not(.btn){color:var(--acc2)}
+.blog-art .prose blockquote{margin:1.2em 0;padding:12px 18px;border-left:3px solid var(--red);background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}
+.blog-art .prose strong{color:var(--txt)}
+.blog-end{margin-top:40px;text-align:center}
+.blog-end h2{margin-top:0}.blog-end .btns{justify-content:center}
+.blog-rel{margin-top:10px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct", "description": "Installez IPTV Smarters Pro sur TV ou mobile, choisissez entre Xtream Codes et M3U et corrigez une erreur de connexion ou un guide TV vide.", "image": ["https://iptvfranceone.com/assets/blog/iptv-smarters-pro.webp"], "datePublished": "2026-12-18", "dateModified": "2026-12-18", "inLanguage": "fr-FR", "articleSection": "Guides", "keywords": "iptv smarters pro, connexion Xtream Codes, importer une playlist M3U", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://iptvfranceone.com/blog/iptv-smarters-pro/"}, "author": {"@type": "Organization", "name": "IPTV France One", "url": "https://iptvfranceone.com/"}, "publisher": {"@type": "Organization", "name": "IPTV France One", "url": "https://iptvfranceone.com/", "logo": {"@type": "ImageObject", "url": "https://iptvfranceone.com/favicon.svg"}}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://iptvfranceone.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://iptvfranceone.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct", "item": "https://iptvfranceone.com/blog/iptv-smarters-pro/"}]}</script>
+</head>
+<body>
+<header class="hd"><div class="wrap"><a class="logo" href="/">IPTV France One<span>.</span></a>
+<button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
+<nav class="nav" aria-label="Navigation principale"><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a href="/blog/">Blog</a><a class="btn btn-p cta-x" href="https://wa.me/212727866871?text=Bonjour%2C%20je%20souhaite%20l%27essai%20gratuit%2024h%20de%20IPTV%20France%20One.%20Mon%20appareil%20%3A%20" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
+<main>
+<article class="sec blog-head blog-art"><div class="wrap prose">
+<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/blog/">Blog</a> › IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct</nav>
+<h1>IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct</h1>
+<p class="blog-meta"><span class="blog-cat">Guides</span><span>Publié le <time datetime="2026-12-18">18 décembre 2026</time></span><span>5 min de lecture</span></p>
+<figure class="blog-hero"><img src="/assets/blog/iptv-smarters-pro.webp" alt="Guide IPTV Smarters Pro avec un téléviseur affichant un lac de montagne et une télécommande sur la table du salon" width="1200" height="675" fetchpriority="high" decoding="async"></figure>
+<p>Vous ouvrez <strong>IPTV Smarters Pro</strong> et l’écran vous demande d’ajouter un utilisateur. Quel nom faut-il saisir ? Si le champ indique « Any Name », vous pouvez écrire « Salon ». En revanche, le champ « Username » attend l’identifiant exact fourni par votre service. Confondre les deux suffit à bloquer la connexion.</p>
+<p>Avant de sortir la télécommande, retrouvez le message qui contient vos accès. <strong>Une adresse de serveur, un identifiant et un mot de passe</strong> correspondent à une connexion Xtream Codes. <strong>Un lien de playlist</strong> se charge dans le menu M3U. Si vous avez reçu les deux formats, choisissez-en un seul pour éviter de créer deux fois le même profil.</p>
+<h2>Où télécharger IPTV Smarters Pro sur votre appareil ?</h2>
+<p>Le lecteur sert à ouvrir vos propres sources vidéo. Même si le téléchargement est gratuit, il ne donne accès à aucune chaîne à lui seul. Vérifiez les éventuels achats intégrés sur la fiche de l’application et utilisez uniquement des contenus auxquels vous avez légalement accès.</p>
+<ul><li><strong>Android et Android TV</strong> — Ouvrez la <a href="https://getiptvsmarters.com/download" target="_blank" rel="noopener">page de téléchargement</a> et repérez la rubrique correspondant à votre appareil. Si vous installez un fichier APK, vérifiez sa provenance avant de l’ouvrir. Retirez ensuite l’autorisation d’installation accordée au navigateur ou au gestionnaire de fichiers.</li><li><strong>iPhone, iPad et Apple TV</strong> — La rubrique iOS renvoie vers Smarters Player Lite dans l’App Store. Suivez ce lien pour éviter les applications au nom presque identique.</li><li><strong>Téléviseurs Samsung et LG</strong> — Recherchez le lecteur dans la boutique du téléviseur. La disponibilité dépend du modèle et du pays. Les systèmes Tizen et webOS ne lisent pas les fichiers APK Android. Si le lecteur est absent, vérifiez les <a href="/appareils/">solutions adaptées à votre appareil</a> avant de télécharger un fichier sur une clé USB.</li></ul>
+<p>Une box branchée en HDMI possède sa propre boutique. Si vous utilisez une box Android sur un téléviseur Samsung, sélectionnez d’abord la bonne entrée HDMI, puis poursuivez avec la télécommande de la box.</p>
+<h2>Comment ajouter une playlist au premier démarrage ?</h2>
+<p>Ouvrez le menu d’ajout d’utilisateur ou de playlist. Les libellés varient selon la version. Pour reconnaître le bon formulaire, regardez surtout les champs demandés.</p>
+<h3>Avec un serveur et deux identifiants</h3>
+<ol><li>Choisissez <strong>Xtream Codes API</strong> ou l’option de connexion Xtream.</li><li>Donnez un nom au profil, par exemple « Salon ».</li><li>Recopiez le nom d’utilisateur et le mot de passe en respectant les majuscules.</li><li>Dans le champ du serveur, saisissez l’adresse fournie avec son protocole et son port éventuel. Dans l’exemple fictif https://tv.example.org:8443, les deux-points et les quatre derniers chiffres font partie de l’adresse.</li><li>Validez l’ajout et attendez la fin du chargement avant d’ouvrir la télévision en direct.</li></ol>
+<h3>Avec un lien ou un fichier M3U</h3>
+<p>Pour <strong>importer une playlist M3U</strong>, choisissez l’option de chargement d’une liste ou d’une URL. Nommez la liste, sélectionnez URL et collez le lien complet. Si votre service vous a transmis un fichier et que le lecteur propose une option locale, sélectionnez ce fichier dans vos téléchargements.</p>
+<p>Un lien qui contient un point d’interrogation suivi de plusieurs paramètres doit rester entier. En le coupant au premier signe « &amp; », vous risquez de perdre une partie de vos accès. Gardez ce lien privé, car il peut contenir votre mot de passe.</p>
+<h3>Vérifier le profil sur le téléviseur</h3>
+<p>Sur l’écran de sélection, utilisez les flèches pour mettre votre profil en surbrillance, puis validez avec OK. <a href="/assets/blog/iptv-smarters-pro-profil.webp">Voir une illustration de la sélection à la télécommande</a>.</p>
+<p>Ouvrez <strong>Live TV</strong>, choisissez une catégorie et lancez une chaîne. Passez ensuite à une deuxième chaîne. Si les deux démarrent, vous avez vérifié la connexion et la lecture. Vous pouvez maintenant ajouter vos chaînes habituelles aux favoris avant de régler le guide des programmes.</p>
+<h2>Que faire si la connexion ou la lecture échoue ?</h2>
+<h3>Le message « Invalid Details » apparaît</h3>
+<p>Reprenez le message d’origine et comparez chaque champ. Sur un clavier de télévision, surveillez particulièrement le zéro et la lettre O, les espaces ajoutés en fin de saisie et le point après l’adresse si vous l’avez copiée depuis une phrase.</p>
+<p>Si le profil fonctionne déjà sur votre téléphone, conservez-le. Fermez la lecture sur le téléphone, connectez les deux appareils au même Wi-Fi et réessayez sur la TV. Si seule la TV échoue, vérifiez d’abord l’adresse enregistrée et la version du lecteur. Si les deux échouent, demandez au service de confirmer que le compte est actif et que le serveur n’a pas changé.</p>
+<h3>Les chaînes fonctionnent mais le guide TV reste vide</h3>
+<p>Le guide électronique des programmes, ou <strong>EPG</strong>, peut se charger séparément des vidéos. Ouvrez les réglages du guide et lancez une actualisation. Si votre service vous a fourni un lien XMLTV, renseignez-le dans le champ EPG prévu par votre version. Conservez le lien M3U dans le champ de la playlist.</p>
+<p>Si les émissions apparaissent avec une heure de décalage, vérifiez le fuseau horaire de l’appareil et activez le réglage automatique de l’heure. Contrôlez ensuite une émission en cours avant de modifier un éventuel décalage manuel dans le lecteur.</p>
+<h3>L’image se fige après quelques secondes</h3>
+<p>Essayez une autre chaîne, puis une autre application vidéo sur le même appareil. Si toutes les applications s’interrompent, faites un essai en Ethernet ou rapprochez la box du routeur. Si une seule chaîne se fige, relevez son nom et l’heure de la coupure pour que le service puisse vérifier le flux concerné.</p>
+<p>Avant de réinstaller l’application, assurez-vous de pouvoir retrouver vos accès. Pour demander de l’aide, indiquez le modèle de votre appareil, la version du lecteur et le message exact affiché. Masquez les identifiants et l’adresse de la playlist sur toute capture d’écran.</p>
+<div class="card blog-end"><h2>Prêt à essayer IPTV France One&nbsp;?</h2><p>Comparez nos formules sans engagement ou demandez votre essai gratuit de 24&nbsp;h sur WhatsApp.</p>
+<div class="btns"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa cta-x" href="https://wa.me/212727866871?text=Bonjour%2C%20je%20souhaite%20l%27essai%20gratuit%2024h%20de%20IPTV%20France%20One.%20Mon%20appareil%20%3A%20" target="_blank" rel="noopener">Essai gratuit 24 h</a></div></div>
+</div></article>
+</main>
+<footer class="ft"><div class="wrap"><div class="cols">
+<div><a class="logo" href="/">IPTV France One<span>.</span></a><p style="margin-top:12px">Abonnement IPTV en France : 22000+ chaînes, 50000+ films et séries, essai gratuit de 24&nbsp;h sur WhatsApp. Sans contrat, sans frais cachés, sans renouvellement automatique.</p>
+<div class="btns"><a class="btn btn-ft" href="https://wa.me/212727866871?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20IPTV%20France%20One." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82s.7-2 .95-2.27c.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg><span>WhatsApp</span></a></div></div>
+<div><h3>Le site</h3><a href="/">Accueil</a><a href="/meilleur-iptv-france/">Meilleur IPTV</a><a href="/tarifs/">Tarifs</a><a href="/chaines/">Chaînes</a><a href="/installation/">Installation</a><a href="/faq/">FAQ</a><a href="/blog/">Blog</a><a href="/appareils/">Appareils compatibles</a></div>
+<div><h3>Informations légales</h3><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions générales de vente</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/remboursement/">Politique de remboursement</a></div>
+</div>
+<div class="paysec"><p>Paiement sécurisé</p><div class="payrow" role="list" aria-label="Moyens de paiement acceptés"><span role="listitem"><img src="/assets/pay/visa.svg" alt="Visa" width="43" height="14" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/mastercard.svg" alt="Mastercard" width="29" height="18" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/stripe.svg" alt="Stripe" width="13" height="18" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/paypal.svg" alt="PayPal" width="15" height="18" loading="lazy" decoding="async"></span><span role="listitem"><img src="/assets/pay/wise.svg" alt="Wise" width="19" height="18" loading="lazy" decoding="async"></span><span role="listitem" class="tts">Taptap Send</span></div></div>
+<div class="bar"><span>© 2026 IPTV France One</span><span>Paiement unique</span><span>Sans renouvellement automatique</span><span>Disponibilité 99%</span></div>
+</div></footer>
+<a class="wa-f" href="https://wa.me/212727866871?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20IPTV%20France%20One." target="_blank" rel="noopener" aria-label="Contacter IPTV France One sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82s.7-2 .95-2.27c.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg></a>
+<div class="wp" id="wa-pop" hidden><div class="wp-bd" data-wp-close></div><div class="wp-box" role="dialog" aria-modal="true" aria-labelledby="wp-t" aria-describedby="wp-d" tabindex="-1"><button type="button" class="wp-x" data-wp-close aria-label="Fermer">×</button><div class="wp-hd"><img src="/favicon.svg" alt="" width="40" height="40"><div><b>IPTV France One</b><span class="wp-st"><i aria-hidden="true"></i>Support WhatsApp 24h/7j</span></div></div><h2 id="wp-t">Comment pouvons-nous vous aider&nbsp;?</h2><p id="wp-d" class="wp-sub">Choisissez une option pour être mis en relation avec le bon service.</p><p class="wp-sec">Avant de vous abonner</p><div class="wp-list"><a class="wp-opt" href="https://wa.me/212727866871?text=Bonjour%20IPTV%20France%20One%2C%20je%20souhaite%20un%20renseignement%20/%20un%20essai%20gratuit%2024h." target="_blank" rel="noopener"><span class="wp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></span><span class="wp-tx"><b>Renseignement / Essai gratuit 24h</b></span><span class="wp-ch" aria-hidden="true">›</span></a><a class="wp-opt" href="https://wa.me/212727866871?text=Bonjour%20IPTV%20France%20One%2C%20je%20souhaite%20acheter%20/%20renouveler%20mon%20abonnement." target="_blank" rel="noopener"><span class="wp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span><span class="wp-tx"><b>Achat / Renouvellement</b></span><span class="wp-ch" aria-hidden="true">›</span></a></div><p class="wp-sec">Déjà abonné</p><div class="wp-list"><a class="wp-opt" href="https://wa.me/212727866871?text=Bonjour%20IPTV%20France%20One%2C%20j%27ai%20besoin%20d%27assistance%20sur%20mon%20acc%C3%A8s." target="_blank" rel="noopener"><span class="wp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg></span><span class="wp-tx"><b>Assistance sur mon accès</b><small>Problème de connexion, codes perdus...</small></span><span class="wp-ch" aria-hidden="true">›</span></a><a class="wp-opt" href="https://wa.me/212727866871?text=Bonjour%20IPTV%20France%20One%2C%20je%20souhaite%20signaler%20un%20bug." target="_blank" rel="noopener"><span class="wp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 2M15 5l-1.5 2M3 12h4M17 12h4M4 18l3-1.5M20 18l-3-1.5"/></svg></span><span class="wp-tx"><b>Signaler un bug</b></span><span class="wp-ch" aria-hidden="true">›</span></a></div></div></div>
+<script>document.querySelector('.burger').addEventListener('click',function(){var n=document.querySelector('.nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))});(function(){var d=document.getElementById('wa-pop');if(!d)return;var box=d.querySelector('.wp-box'),last=null,K='ifo_wa_pop';function seen(){try{return sessionStorage.getItem(K)==='1'}catch(e){return false}}function mark(){try{sessionStorage.setItem(K,'1')}catch(e){}}function f(){return [].slice.call(box.querySelectorAll('a[href],button'))}function key(e){if(e.key==='Escape'){e.preventDefault();close();return}if(e.key!=='Tab')return;var a=f(),i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&(i===a.length-1||i<0)){e.preventDefault();a[0].focus()}}function open(){if(!d.hidden)return;last=document.activeElement;d.hidden=false;document.documentElement.classList.add('wp-open');mark();var o=box.querySelector('.wp-opt');(o||box).focus({preventScroll:true});document.addEventListener('keydown',key)}function close(){if(d.hidden)return;d.hidden=true;document.documentElement.classList.remove('wp-open');document.removeEventListener('keydown',key);if(last&&last.focus&&last!==document.body)last.focus({preventScroll:true})}d.querySelectorAll('[data-wp-close]').forEach(function(x){x.addEventListener('click',close)});d.querySelectorAll('.wp-opt').forEach(function(x){x.addEventListener('click',function(){setTimeout(close,60)})});document.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a||d.contains(a))return;if(!(a.classList.contains('wa-f')||(a.classList.contains('btn')&&!a.classList.contains('btn-slim'))))return;e.preventDefault();open()});window.waPop=open;if(document.body.hasAttribute('data-wp-noauto'))return;function chk(){if(seen()){window.removeEventListener('scroll',chk);return}var h=document.documentElement.scrollHeight-window.innerHeight;if(h>0&&window.scrollY/h>=0.7){window.removeEventListener('scroll',chk);open()}}window.addEventListener('scroll',chk,{passive:true})})();</script>
+</body>
+</html>
