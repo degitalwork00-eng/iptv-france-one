@@ -173,6 +173,7 @@ NAV = [
     ("/chaines/", "Chaînes"),
     ("/installation/", "Installation"),
     ("/faq/", "FAQ"),
+    ("/blog/", "Blog"),
 ]
 LEGAL = [
     ("/mentions-legales/", "Mentions légales"),
@@ -216,6 +217,7 @@ p+p{margin-top:.8em}
 .nav a:hover,.nav a[aria-current]{color:var(--txt);background:rgba(255,255,255,.06)}
 .nav .btn{padding:.6em 1.1em;margin-left:8px;color:#fff}
 .burger{display:none;background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:44px;height:40px;font-size:1.2rem;cursor:pointer}
+@media(min-width:921px) and (max-width:1060px){.nav{gap:2px}.nav a{padding:8px 8px;font-size:.9rem}}
 @media(max-width:920px){.burger{display:block}.nav{position:absolute;top:69px;left:0;right:0;flex-direction:column;align-items:stretch;background:#0a0c11;border-bottom:1px solid var(--line);padding:12px 20px 20px;display:none}.nav.open{display:flex}.nav a{padding:12px}.nav .btn{margin:8px 0 0}}
 /* hero */
 .hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
@@ -832,7 +834,16 @@ JS_POP = "(function(){var d=document.getElementById('wa-pop');if(!d)return;var b
 WP_NOAUTO = {u for u, n in LEGAL}
 
 
-def page(path, title, desc, body, ld=(), og_img="screen_room"):
+SEEN_META = []   # (path, title, description) of every generated page, used by the blog checks
+
+
+def page(path, title, desc, body, ld=(), og_img="screen_room", robots="index,follow", og=None):
+    """og (blog articles): dict with type, image (absolute URL), extra (raw meta tags)."""
+    SEEN_META.append((path, title, desc))
+    og = og or {}
+    og_type = og.get("type", "website")
+    og_image = og.get("image") or "https://images.unsplash.com/photo-%s?w=1200&h=630&q=80&auto=format&fit=crop" % I[og_img]
+    og_extra = og.get("extra", "")
     wa_label = "WhatsApp"  # footer button: no visible number on any page (link still goes to wa.me/<number>)
     nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{n}</a>' for u, n in NAV)
     fnav = "".join(f'<a href="{u}">{n}</a>' for u, n in NAV)
@@ -846,14 +857,14 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}{path}">
-<meta name="robots" content="index,follow">
-<meta property="og:type" content="website">
+<meta name="robots" content="{robots}">
+<meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="{esc(B)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="https://images.unsplash.com/photo-{I[og_img]}?w=1200&h=630&q=80&auto=format&fit=crop">
+<meta property="og:image" content="{og_image}">{og_extra}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07080b">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -861,7 +872,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
-<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}{WP_CSS}{TGL_CSS if 'class="tglw"' in body else ""}</style>
+<style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}{WP_CSS}{TGL_CSS if 'class="tglw"' in body else ""}{BLOG_CSS if 'class="blog-' in body else ""}</style>
 {lds}
 </head>
 <body{' data-wp-noauto' if path in WP_NOAUTO else ''}>
@@ -888,6 +899,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room"):
 
 
 PAGES = []
+BLOG_LASTMOD = {}   # blog paths -> lastmod (article "updated" date)
 
 
 def write(path, html_text):
@@ -1549,16 +1561,374 @@ for path, (name, content) in legal.items():
     body = f'''<section class="sec" style="padding-top:110px"><div class="wrap prose"><nav class="crumb"><a href="/">Accueil</a> › {name}</nav><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{name}</h1>{content}</div></section>'''
     write(path, page(path, f"{name} | {B}", f"{name} du site {B}.", body, ld=[crumbs_ld(path, name)]))
 
+# ================================================================ BLOG  (content/blog/*.md -> /blog/ + /blog/<slug>/)
+# One article = one Markdown file with a simple frontmatter (no external dependency). Drafts (draft: true) are
+# never built. /blog/ stays noindex,follow and out of the sitemap until the first article is published.
+# Every published article is checked; any failed check stops the build (exit code 1) so nothing broken ships.
+import re as _re, struct as _struct, sys as _sys
+
+BLOG_DIR = os.path.join(ROOT, "content", "blog")
+BLOG_IMG_DIR = "/assets/blog/"
+BLOG_FIELDS = ["title", "slug", "description", "keyword", "secondary_keywords", "category", "date", "updated",
+               "image", "image_alt", "excerpt", "draft"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+OFFICIAL_PLAY_IDS = {"ar.tvplayer.tv"}
+
+
+def fr_date(iso):
+    d = datetime.date.fromisoformat(iso)
+    return "%d %s %d" % (d.day, MOIS[d.month - 1], d.year)
+
+
+def parse_frontmatter(raw, fname):
+    if not raw.startswith("---"):
+        raise ValueError("%s : le fichier doit commencer par un frontmatter entre deux lignes ---" % fname)
+    end = raw.find("\n---", 3)
+    if end < 0:
+        raise ValueError("%s : frontmatter non fermé (ligne --- manquante)" % fname)
+    meta = {}
+    for line in raw[3:end].strip().splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if ":" not in line:
+            raise ValueError("%s : ligne de frontmatter invalide : %r" % (fname, line))
+        k, v = line.split(":", 1)
+        k, v = k.strip(), v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+            v = v[1:-1]
+        meta[k] = v
+    sec = meta.get("secondary_keywords", "").strip()
+    if sec.startswith("[") and sec.endswith("]"):
+        sec = sec[1:-1]
+    meta["secondary_keywords"] = [s.strip().strip("\"'") for s in sec.split(",") if s.strip()]
+    meta["draft"] = meta.get("draft", "false").strip().lower() in ("true", "oui", "yes", "1")
+    body = raw[end + 4:].lstrip("\n")
+    return meta, body
+
+
+def md_inline(t):
+    t = esc(t)
+    t = _re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = _re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])", r"<em>\1</em>", t)
+
+    def link(m):
+        text, url = m.group(1), m.group(2).strip()
+        ext = url.startswith("http")
+        return '<a href="%s"%s>%s</a>' % (url.replace('"', "&quot;"), ' target="_blank" rel="noopener"' if ext else "", text)
+    return _re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, t)
+
+
+def md_to_html(md):
+    """Small Markdown subset: ## / ### headings, paragraphs, - or * lists, 1. lists, > quotes, **bold**, *italic*, [links](url)."""
+    out, para, lst, ltype = [], [], [], None
+
+    def flush():
+        nonlocal para, lst, ltype
+        if para:
+            out.append("<p>%s</p>" % md_inline(" ".join(para)))
+            para = []
+        if lst:
+            out.append("<%s>%s</%s>" % (ltype, "".join("<li>%s</li>" % md_inline(x) for x in lst), ltype))
+            lst, ltype = [], None
+    for line in md.splitlines():
+        s = line.strip()
+        if not s:
+            flush(); continue
+        m = _re.match(r"^(#{1,6})\s+(.*)$", s)
+        if m:
+            flush()
+            lvl = len(m.group(1))
+            out.append("<h%d>%s</h%d>" % (lvl, md_inline(m.group(2).strip()), lvl)); continue
+        m = _re.match(r"^[-*]\s+(.*)$", s)
+        if m:
+            if para: flush()
+            if ltype not in (None, "ul"): flush()
+            ltype = "ul"; lst.append(m.group(1)); continue
+        m = _re.match(r"^\d+[.)]\s+(.*)$", s)
+        if m:
+            if para: flush()
+            if ltype not in (None, "ol"): flush()
+            ltype = "ol"; lst.append(m.group(1)); continue
+        if s.startswith(">"):
+            flush(); out.append("<blockquote><p>%s</p></blockquote>" % md_inline(s.lstrip("> ").strip())); continue
+        if lst:
+            flush()
+        para.append(s)
+    flush()
+    return "\n".join(out)
+
+
+def visible_text(h):
+    return _re.sub(r"\s+", " ", html.unescape(_re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+def img_size(fs_path):
+    """(width, height) of a JPEG / PNG / WebP file, read from its header (no dependency)."""
+    with open(fs_path, "rb") as f:
+        head = f.read(32)
+        if head[:8] == b"\x89PNG\r\n\x1a\n":
+            return _struct.unpack(">II", head[16:24])
+        if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+            kind = head[12:16]
+            if kind == b"VP8X":
+                return 1 + int.from_bytes(head[24:27], "little"), 1 + int.from_bytes(head[27:30], "little")
+            if kind == b"VP8 ":
+                f.seek(26); w, h = _struct.unpack("<HH", f.read(4)); return w & 0x3FFF, h & 0x3FFF
+            if kind == b"VP8L":
+                f.seek(21); bb = f.read(4)
+                return 1 + (((bb[1] & 0x3F) << 8) | bb[0]), 1 + (((bb[3] & 0xF) << 10) | (bb[2] << 2) | ((bb[1] & 0xC0) >> 6))
+        if head[:2] == b"\xff\xd8":
+            f.seek(2)
+            while True:
+                mk = f.read(2)
+                if len(mk) < 2 or mk[0] != 0xFF:
+                    break
+                ln = _struct.unpack(">H", f.read(2))[0]
+                if mk[1] in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    f.read(1); h_, w_ = _struct.unpack(">HH", f.read(4)); return w_, h_
+                f.seek(ln - 2, 1)
+    return None
+
+
+def site_keywords():
+    import csv
+    kws = set()
+    with open(os.path.join(ROOT, "keywords.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            for k in [row.get("seed", "")] + (row.get("related") or "").split(";"):
+                if k.strip():
+                    kws.add(k.strip().lower())
+    return kws
+
+
+def load_articles():
+    arts, errors = [], []
+    if not os.path.isdir(BLOG_DIR):
+        return arts, errors
+    for fn in sorted(os.listdir(BLOG_DIR)):
+        if not fn.endswith(".md"):
+            continue
+        try:
+            meta, body = parse_frontmatter(open(os.path.join(BLOG_DIR, fn), encoding="utf-8").read(), fn)
+        except ValueError as e:
+            errors.append(str(e)); continue
+        meta["_file"], meta["_md"] = fn, body
+        if meta["draft"]:
+            continue          # drafts are never built, listed or put in the sitemap
+        arts.append(meta)
+    return arts, errors
+
+
+def check_articles(arts, errors):
+    built_paths = set(p for p, _, _ in SEEN_META) | {"/", "/blog/"}
+    known_titles = {t.lower() for _, t, _ in SEEN_META}
+    known_descs = {d.lower() for _, _, d in SEEN_META}
+    site_kw = site_keywords()
+    seen = {"slug": {}, "title": {}, "description": {}, "kw": {}}
+    art_paths = {"/blog/%s/" % a.get("slug", "") for a in arts}
+    for a in arts:
+        f = a["_file"]
+        e = lambda msg: errors.append("%s : %s" % (f, msg))
+        missing = [k for k in BLOG_FIELDS if k not in a or (k != "draft" and a[k] in ("", []))]
+        if missing:
+            e("champs manquants ou vides : " + ", ".join(missing)); continue
+        slug = a["slug"]
+        if not _re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            e("slug invalide (minuscules, chiffres, tirets) : " + slug)
+        if f != slug + ".md":
+            e("le nom du fichier doit être <slug>.md (attendu %s.md)" % slug)
+        if "/blog/%s/" % slug in built_paths or "/%s/" % slug in built_paths:
+            e("slug déjà utilisé par une page du site : " + slug)
+        for fld in ("date", "updated"):
+            try:
+                datetime.date.fromisoformat(a[fld])
+            except ValueError:
+                e("%s doit être au format AAAA-MM-JJ : %s" % (fld, a[fld]))
+        if a["updated"] < a["date"]:
+            e("updated ne peut pas être avant date")
+        if a["title"].lower() in known_titles or a["title"].lower() + " | " + B.lower() in known_titles:
+            e("titre déjà utilisé sur le site : " + a["title"])
+        if a["description"].lower() in known_descs:
+            e("meta description déjà utilisée sur le site")
+        if not 70 <= len(a["description"]) <= 165:
+            e("meta description : 70 à 165 caractères (actuellement %d)" % len(a["description"]))
+        if len(a["secondary_keywords"]) != 2:
+            e("secondary_keywords : exactement 2 mots-clés")
+        for key, val in (("slug", slug), ("title", a["title"].lower()), ("description", a["description"].lower())):
+            if val in seen[key]:
+                e("%s identique à l'article %s" % (key, seen[key][val]))
+            seen[key][val] = f
+        for kw in [a["keyword"]] + a["secondary_keywords"]:
+            k = kw.lower()
+            if k in site_kw:
+                e("mot-clé déjà ciblé par une page du site (keywords.csv) : " + kw)
+            if k in seen["kw"]:
+                e("mot-clé déjà utilisé par l'article %s : %s" % (seen["kw"][k], kw))
+            seen["kw"][k] = f
+        img_path = a["image"]
+        if not img_path.startswith(BLOG_IMG_DIR) or not _re.search(r"\.(jpe?g|png|webp)$", img_path, _re.I):
+            e("image : chemin attendu %s<fichier>.jpg|.jpeg|.png|.webp" % BLOG_IMG_DIR)
+        else:
+            fs = os.path.join(ROOT, img_path.lstrip("/"))
+            if not os.path.isfile(fs):
+                e("image introuvable : " + img_path)
+            else:
+                if os.path.getsize(fs) > 600 * 1024:
+                    e("image trop lourde (%d Ko, max 600 Ko)" % (os.path.getsize(fs) // 1024))
+                a["_size"] = img_size(fs)
+                if not a["_size"]:
+                    e("format d'image non lisible : " + img_path)
+        if a["keyword"].lower() not in a["image_alt"].lower():
+            e("image_alt doit contenir le mot-clé principal")
+        md = a["_md"]
+        if _re.search(r"^#\s", md, _re.M):
+            e("pas de titre # (H1) dans le texte : le seul H1 est le title")
+        levels = [len(m) for m in _re.findall(r"^(#{2,6})\s", md, _re.M)]
+        if levels and levels[0] != 2:
+            e("le premier intertitre doit être un ## (H2)")
+        if any(l > 3 for l in levels):
+            e("intertitres limités à ## (H2) et ### (H3)")
+        if _re.search(r"^\s*\|.*\|\s*$", md, _re.M):
+            e("pas de tableau dans les articles (aucun tableau de prix)")
+        if _re.search(r"^#{2,3}\s.*(faq|questions fréquentes)", md, _re.M | _re.I):
+            e("pas de section FAQ dans les articles")
+        a["_html"] = md_to_html(md)
+        text = visible_text(a["title"] + " " + a["_html"])
+        n = text.lower().count(a["keyword"].lower())
+        if n == 0:
+            e("le mot-clé principal n'apparaît ni dans le titre ni dans le texte")
+        if n > 5:
+            e("mot-clé principal %d fois dans le texte visible (max 5)" % n)
+        low = (md + " " + " ".join(str(v) for k, v in a.items() if not k.startswith("_"))).lower()
+        if WA_NUM in _re.sub(r"\D", "", low) or "wa.me" in low:
+            e("jamais de numéro ni de lien WhatsApp dans l'article (le CTA de fin s'en charge)")
+        if _re.search(r"american express|\bamex\b|\bcb\b|carte bancaire \(cb\)|multi-?écrans?", low):
+            e("mention interdite (CB, American Express ou multi-écrans)")
+        for url in _re.findall(r"\]\(([^)\s]+)\)", md):
+            if url.startswith("/"):
+                target = url.split("#")[0].split("?")[0]
+                if not target.endswith("/") and not os.path.isfile(os.path.join(ROOT, target.lstrip("/"))):
+                    target += "/"
+                if target not in built_paths and target not in art_paths and not os.path.isfile(os.path.join(ROOT, target.lstrip("/"))):
+                    e("lien interne invalide : " + url)
+            elif url.startswith("http"):
+                host = urllib.parse.urlparse(url).netloc.lower()
+                if "iptvsmarters.com" in host and not host.endswith("getiptvsmarters.com"):
+                    e("lien interdit (site non officiel IPTV Smarters) : " + url)
+                if host.endswith("play.google.com") and urllib.parse.parse_qs(urllib.parse.urlparse(url).query).get("id", [""])[0] not in OFFICIAL_PLAY_IDS:
+                    e("lien Google Play non autorisé (seul TiviMate ar.tvplayer.tv) : " + url)
+            else:
+                e("lien non pris en charge : " + url)
+    return errors
+
+
+def blog_card(a):
+    w, h = a.get("_size") or (1200, 675)
+    return f'''<article class="blog-card"><a class="blog-card-img" href="/blog/{a["slug"]}/" tabindex="-1" aria-hidden="true"><img src="{a["image"]}" alt="{esc(a["image_alt"])}" width="{w}" height="{h}" loading="lazy" decoding="async"></a>
+<div class="blog-card-body"><p class="blog-meta"><span class="blog-cat">{esc(a["category"])}</span><time datetime="{a["date"]}">{fr_date(a["date"])}</time></p>
+<h2><a href="/blog/{a["slug"]}/">{esc(a["title"])}</a></h2><p>{esc(a["excerpt"])}</p></div></article>'''
+
+
+WA_NUM = C["whatsapp"]
+BLOG_CSS = r"""
+.blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+@media(max-width:980px){.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.blog-grid{grid-template-columns:minmax(0,1fr)}}
+.blog-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.blog-card-img img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.blog-card-body{padding:18px 20px 22px}
+.blog-card h2,.blog-card h3{font-size:1.12rem;margin:8px 0 8px;line-height:1.3}.blog-card h2 a,.blog-card h3 a{color:var(--txt);text-decoration:none}.blog-card h2 a:hover,.blog-card h3 a:hover{text-decoration:underline}
+.blog-card p{color:var(--mut);margin:0;font-size:.95rem}
+.blog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.84rem;color:var(--mut)}
+.blog-cat{color:var(--acc2);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.76rem}
+.blog-empty{margin-top:30px;max-width:640px}
+.blog-head{padding-top:110px}
+.blog-art h1{font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.15}
+.blog-art .blog-meta{margin:14px 0 22px}
+.blog-hero{margin:0 0 26px}.blog-hero img{display:block;width:100%;height:auto;border-radius:var(--r);aspect-ratio:16/9;object-fit:cover}
+.blog-art .prose a:not(.btn){color:var(--acc2)}
+.blog-art .prose blockquote{margin:1.2em 0;padding:12px 18px;border-left:3px solid var(--red);background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}
+.blog-art .prose strong{color:var(--txt)}
+.blog-end{margin-top:40px;text-align:center}
+.blog-end h2{margin-top:0}.blog-end .btns{justify-content:center}
+.blog-rel{margin-top:10px}
+"""
+
+articles, blog_errors = load_articles()
+blog_errors = check_articles(articles, blog_errors)
+if blog_errors:
+    print("\nBLOG : publication bloquée, corrigez ces points puis relancez python3 tools/build.py :", file=_sys.stderr)
+    for err in blog_errors:
+        print("  - " + err, file=_sys.stderr)
+    _sys.exit(1)
+articles.sort(key=lambda a: (a["date"], a["updated"], a["slug"]), reverse=True)
+
+BLOG_TITLE = "Blog : conseils et actualités pour votre abonnement | " + B
+BLOG_DESC = "Le blog de %s : conseils pratiques, explications et nouveautés pour profiter de votre abonnement sur tous vos écrans." % B
+blog_intro = "Conseils pratiques, explications et nouveautés pour profiter de votre abonnement sur tous vos écrans."
+if articles:
+    cards = '<div class="blog-grid">%s</div>' % "".join(blog_card(a) for a in articles)
+else:
+    cards = ('<div class="card blog-empty"><p style="margin:0">Les premiers articles arrivent bientôt. En attendant, découvrez '
+             '<a href="/tarifs/">nos tarifs</a> ou demandez votre essai gratuit de 24&nbsp;h sur WhatsApp.</p></div>')
+blog_body = f'''<section class="sec blog-head"><div class="wrap"><nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Blog</nav>
+<h1 style="font-size:clamp(1.9rem,4.4vw,2.8rem)">Le blog {esc(B)}</h1><p class="lead" style="margin-top:12px">{blog_intro}</p>{cards}</div></section>'''
+blog_html = page("/blog/", BLOG_TITLE, BLOG_DESC, blog_body, ld=[crumbs_ld("/blog/", "Blog")],
+                 robots="index,follow" if articles else "noindex,follow")
+if articles:
+    write("/blog/", blog_html)
+else:   # built but kept out of the sitemap and out of Google until the first article is published
+    os.makedirs(os.path.join(ROOT, "blog"), exist_ok=True)
+    open(os.path.join(ROOT, "blog", "index.html"), "w", encoding="utf-8").write(blog_html)
+
+for a in articles:
+    path = "/blog/%s/" % a["slug"]
+    w, h = a["_size"]
+    rel = [x for x in articles if x is not a and x["category"] == a["category"]] + [x for x in articles if x is not a and x["category"] != a["category"]]
+    rel_html = ""
+    if rel:
+        rel_html = ('<section class="sec blog-rel"><div class="wrap"><h2>Articles liés</h2><div class="blog-grid">%s</div></div></section>'
+                    % "".join(blog_card(x).replace("<h2>", "<h3>").replace("</h2>", "</h3>") for x in rel[:3]))
+    words = len(visible_text(a["_html"]).split())
+    body = f'''<article class="sec blog-head blog-art"><div class="wrap prose">
+<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/blog/">Blog</a> › {esc(a["title"])}</nav>
+<h1>{esc(a["title"])}</h1>
+<p class="blog-meta"><span class="blog-cat">{esc(a["category"])}</span><span>Publié le <time datetime="{a["date"]}">{fr_date(a["date"])}</time></span>{"" if a["updated"] == a["date"] else '<span>Mis à jour le <time datetime="%s">%s</time></span>' % (a["updated"], fr_date(a["updated"]))}<span>{max(1, round(words / 200))} min de lecture</span></p>
+<figure class="blog-hero"><img src="{a["image"]}" alt="{esc(a["image_alt"])}" width="{w}" height="{h}" fetchpriority="high" decoding="async"></figure>
+{a["_html"]}
+<div class="card blog-end"><h2>Prêt à essayer {esc(B)}&nbsp;?</h2><p>Comparez nos formules sans engagement ou demandez votre essai gratuit de 24&nbsp;h sur WhatsApp.</p>
+<div class="btns"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div></div>
+</div></article>{rel_html}'''
+    img_abs = BASE + a["image"]
+    art_ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
+              "image": [img_abs], "datePublished": a["date"], "dateModified": a["updated"], "inLanguage": "fr-FR",
+              "articleSection": a["category"], "keywords": ", ".join([a["keyword"]] + a["secondary_keywords"]),
+              "mainEntityOfPage": {"@type": "WebPage", "@id": BASE + path},
+              "author": {"@type": "Organization", "name": B, "url": BASE + "/"},
+              "publisher": {"@type": "Organization", "name": B, "url": BASE + "/", "logo": {"@type": "ImageObject", "url": BASE + "/favicon.svg"}}}
+    bc_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": BASE + "/blog/"},
+        {"@type": "ListItem", "position": 3, "name": a["title"], "item": BASE + path}]}
+    full_title = a["title"] if len(a["title"]) > 52 else "%s | %s" % (a["title"], B)
+    extra = ('\n<meta property="article:published_time" content="%s">\n<meta property="article:modified_time" content="%s">'
+             '\n<meta property="article:section" content="%s">' % (a["date"], a["updated"], esc(a["category"]).replace('"', "&quot;")))
+    write(path, page(path, full_title, a["description"], body, ld=[art_ld, bc_ld],
+                     og={"type": "article", "image": img_abs, "extra": extra}))
+    BLOG_LASTMOD[path] = a["updated"]
+if articles:
+    BLOG_LASTMOD["/blog/"] = max(a["updated"] for a in articles)
+
 # ================================================================ 404, sitemap, robots
 nf = page("/404", f"Page introuvable | {B}", "Page introuvable.",
           '<section class="sec" style="padding-top:140px"><div class="wrap"><h1>Page introuvable</h1><p class="lead" style="margin-top:14px">Cette page n\'existe pas.</p><div class="btns"><a class="btn btn-p" href="/">Retour à l\'accueil</a></div></div></section>')
-nf = nf.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">')
+nf = nf.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">')  # 404 stays noindex
 open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(nf)
 
 prio = {"/": "1.0", "/tarifs/": "0.9", "/meilleur-iptv-france/": "0.9", "/chaines/": "0.8", "/installation/": "0.8", "/faq/": "0.7", "/appareils/": "0.7"}
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for pth in PAGES:
-    sm.append(f"<url><loc>{BASE}{pth}</loc><lastmod>{TODAY}</lastmod><priority>{prio.get(pth, '0.3')}</priority></url>")
+    sm.append(f"<url><loc>{BASE}{pth}</loc><lastmod>{BLOG_LASTMOD.get(pth, TODAY)}</lastmod><priority>{prio.get(pth, '0.6' if pth.startswith('/blog/') else '0.3')}</priority></url>")
 sm.append("</urlset>")
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm) + "\n")
 open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")

@@ -49,6 +49,11 @@ every time it works in this folder.
 `/faq/`, `/appareils/`, `/mentions-legales/`, `/cgv/`, `/confidentialite/`,
 `/remboursement/`.
 
+## Blog (added 2026-12-18)
+- Articles = `content/blog/<slug>.md` (frontmatter + simple Markdown), images in `assets/blog/`. `tools/build.py` builds `/blog/` and `/blog/<slug>/`, skips `draft: true`, adds published articles to the sitemap, and blocks the build (exit 1) when an article fails a check.
+- `/blog/` stays `noindex,follow` and out of the sitemap until the first article is published. `content/blog/_exemple-article.md` is the format example and must stay a draft.
+- Codex publishes articles following `AGENTS.md`. Header/footer « Blog » link comes from NAV.
+
 ## Hard rules
 - **Keywords** (`keywords.csv`): one seed keyword per page; related keywords
   ONLY on their own seed's page; target ≥80% coverage, measured by exact
