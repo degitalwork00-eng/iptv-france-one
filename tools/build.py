@@ -899,6 +899,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room", robots="index,fol
 
 
 PAGES = []
+PAGE_HTML = {}   # path -> generated HTML (used for the sitemap lastmod fingerprints)
 BLOG_LASTMOD = {}   # blog paths -> lastmod (article "updated" date)
 
 
@@ -907,6 +908,7 @@ def write(path, html_text):
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(html_text)
     PAGES.append(path)
+    PAGE_HTML[path] = html_text
 
 
 p12 = plan(TIERS[0], 12)
@@ -1926,9 +1928,39 @@ nf = nf.replace('<meta name="robots" content="index,follow">', '<meta name="robo
 open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(nf)
 
 prio = {"/": "1.0", "/tarifs/": "0.9", "/meilleur-iptv-france/": "0.9", "/chaines/": "0.8", "/installation/": "0.8", "/faq/": "0.7", "/appareils/": "0.7"}
+# lastmod = the day a page's CONTENT last changed (title, meta description, text and images of <main>), not the build day.
+# Design, CSS, JS, header/footer or popup changes do not count. Dates are kept in tools/lastmod.json (committed, not deployed).
+import hashlib as _hashlib, json as _json, re as _re2
+
+
+def content_fingerprint(h):
+    title = (_re2.search(r"<title>(.*?)</title>", h, _re2.S) or [None, ""])[1]
+    desc = (_re2.search(r'<meta name="description" content="([^"]*)"', h) or [None, ""])[1]
+    m = _re2.search(r"<main[^>]*>(.*)</main>", h, _re2.S)
+    main = m.group(1) if m else h
+    main = _re2.sub(r"<(script|style)\b.*?</\1>", " ", main, flags=_re2.S)
+    imgs = " ".join(_re2.findall(r'<img[^>]*\ssrc="([^"]+)"', main))
+    text = _re2.sub(r"\s+", " ", html.unescape(_re2.sub(r"<[^>]+>", " ", main))).strip()
+    return _hashlib.sha256(("%s|%s|%s|%s" % (title, desc, text, imgs)).encode("utf-8")).hexdigest()[:16]
+
+
+LASTMOD_FILE = os.path.join(ROOT, "tools", "lastmod.json")
+try:
+    LASTMOD = _json.load(open(LASTMOD_FILE, encoding="utf-8"))
+except (OSError, ValueError):
+    LASTMOD = {}
+lastmod_out = {}
+for pth in PAGES:
+    fp = content_fingerprint(PAGE_HTML[pth])
+    old = LASTMOD.get(pth)
+    day = old["date"] if old and old.get("hash") == fp else TODAY
+    lastmod_out[pth] = {"hash": fp, "date": day}
+if lastmod_out != LASTMOD:
+    open(LASTMOD_FILE, "w", encoding="utf-8").write(_json.dumps(lastmod_out, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for pth in PAGES:
-    sm.append(f"<url><loc>{BASE}{pth}</loc><lastmod>{BLOG_LASTMOD.get(pth, TODAY)}</lastmod><priority>{prio.get(pth, '0.6' if pth.startswith('/blog/') else '0.3')}</priority></url>")
+    sm.append(f"<url><loc>{BASE}{pth}</loc><lastmod>{BLOG_LASTMOD.get(pth) or lastmod_out[pth]["date"]}</lastmod><priority>{prio.get(pth, '0.6' if pth.startswith('/blog/') else '0.3')}</priority></url>")
 sm.append("</urlset>")
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm) + "\n")
 open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")

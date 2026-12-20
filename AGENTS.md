@@ -21,7 +21,7 @@ Ta seule mission dans ce repo : **publier des articles de blog**. Tout le reste 
 4. Ajoute l'image dans `assets/blog/` (règles images ci-dessous).
 5. Fais les contrôles manuels de la section 5.
 6. Lance `python3 tools/build.py`. Si le build affiche « BLOG : publication bloquée », corrige les points listés. Si tu ne peux pas les corriger sans enfreindre une règle, **arrête-toi et signale-le** : ne publie pas.
-7. Vérifie le diff (`git status`, `git diff --stat`) : seuls doivent changer ton article, son image, `blog/`, `sitemap.xml`, et les pages réécrites à l'identique (les autres pages ne changent que si l'article est lié). Si une autre modification apparaît, arrête-toi et signale-la.
+7. Vérifie le diff (`git status`, `git diff --stat`) : seuls doivent changer ton article, son image, `blog/`, `sitemap.xml`, `tools/lastmod.json` (dates du sitemap, mises à jour par le build) et les pages réécrites à l'identique (les autres pages ne changent que si l'article est lié). Si une autre modification apparaît, arrête-toi et signale-la.
 8. Un article = un commit. Message : `Blog : <titre de l'article>`. Puis `git push origin main` (jamais `--force`).
 9. Après ~90 s, ouvre `https://iptvfranceone.com/blog/<slug>/` et `https://iptvfranceone.com/blog/` : les deux doivent répondre 200 et afficher l'article ; `https://iptvfranceone.com/sitemap.xml` doit le lister.
 
