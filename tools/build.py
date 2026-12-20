@@ -553,7 +553,7 @@ def pay_info(refund=False):
 def pricing(title="Nos formules IPTV", intro=None, h="h2", after_cards="", tiers=None, toggle=False):
     intro = intro or ("Deux formules, plusieurs durées. Le prix par mois est indiqué sous chaque offre : "
                       "plus la durée est longue, plus le mois revient moins cher.")
-    out = [f'<section class="sec pricing-glass" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p>']
+    out = [f'<section class="sec pricing-glass" id="tarifs"><div class="wrap"><span class="kicker">Tarifs</span><{h}>{title}</{h}><p class="lead">{intro}</p><img class="plans-visual" src="/assets/pricing-plans.svg" width="448" height="88" alt="" loading="lazy" decoding="async" style="display:block;max-width:100%;height:auto;margin:12px auto 24px">']
     tl = tiers or TIERS
     if toggle:
         # Segmented Premium / Diamond switch (homepage). Shown only once JS runs; without JS the first tier shows
@@ -740,7 +740,7 @@ def hero(pid, alt, h1, lead, crumb=None, small=True, stats=False, ctas=True, fx=
         bt = f'''<div class="btns fu d3"><a class="btn btn-s" href="/tarifs/">Voir les tarifs</a><a class="btn btn-wa cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></div>''' if ctas else ""
         return ('<section class="hero fx split"><div class="wrap hs">'
                 '<div class="hs-txt"><span class="live fu d0"><i></i>EN DIRECT</span>'
-                f'<h1 class="fu d1">{h1}</h1>{tag}<p class="lead fu d2">{lead}</p>{bt}{st}</div>'
+                f'<h1 class="fu d1">{h1}</h1>{tag}<p class="lead fu d2">{lead}</p>{bt}{st}<img class="home-device-visual" src="/assets/hero-streaming.svg" width="352" height="104" alt="" decoding="async" style="display:block;max-width:100%;height:auto;margin:16px 0 0"></div>'
                 f'<figure class="hs-fig fu d2">{img(I[pid], alt, eager=True, sizes="(max-width: 900px) 100vw, 50vw")}<span class="live live-f"><i></i>EN DIRECT</span></figure>'
                 '</div>'
                 f'<div class="mq" aria-hidden="true"><div class="mq-t">{items}{items}{items}{items}</div></div></section>')
