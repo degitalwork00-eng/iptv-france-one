@@ -831,7 +831,7 @@ html.wp-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.wp-box{animation:none}.wp-opt{transition:none}.wp-opt:hover,.wp-opt:focus-visible{transform:none}}
 """
 JS_POP = "(function(){var d=document.getElementById('wa-pop');if(!d)return;var box=d.querySelector('.wp-box'),last=null,K='ifo_wa_pop';function seen(){try{return sessionStorage.getItem(K)==='1'}catch(e){return false}}function mark(){try{sessionStorage.setItem(K,'1')}catch(e){}}function f(){return [].slice.call(box.querySelectorAll('a[href],button'))}function key(e){if(e.key==='Escape'){e.preventDefault();close();return}if(e.key!=='Tab')return;var a=f(),i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&(i===a.length-1||i<0)){e.preventDefault();a[0].focus()}}function open(){if(!d.hidden)return;last=document.activeElement;d.hidden=false;document.documentElement.classList.add('wp-open');mark();var o=box.querySelector('.wp-opt');(o||box).focus({preventScroll:true});document.addEventListener('keydown',key)}function close(){if(d.hidden)return;d.hidden=true;document.documentElement.classList.remove('wp-open');document.removeEventListener('keydown',key);if(last&&last.focus&&last!==document.body)last.focus({preventScroll:true})}d.querySelectorAll('[data-wp-close]').forEach(function(x){x.addEventListener('click',close)});d.querySelectorAll('.wp-opt').forEach(function(x){x.addEventListener('click',function(){setTimeout(close,60)})});document.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest('a[href^=\"https://wa.me/\"]');if(!a||d.contains(a))return;if(!(a.classList.contains('wa-f')||(a.classList.contains('btn')&&!a.classList.contains('btn-slim'))))return;e.preventDefault();open()});window.waPop=open;if(document.body.hasAttribute('data-wp-noauto'))return;function chk(){if(seen()){window.removeEventListener('scroll',chk);return}var h=document.documentElement.scrollHeight-window.innerHeight;if(h>0&&window.scrollY/h>=0.7){window.removeEventListener('scroll',chk);open()}}window.addEventListener('scroll',chk,{passive:true})})();"
-WP_NOAUTO = {u for u, n in LEGAL}
+# Auto-open (70% scroll, once per session) only on the homepage; every other page opens the popup on click only.
 
 
 SEEN_META = []   # (path, title, description) of every generated page, used by the blog checks
@@ -875,7 +875,7 @@ def page(path, title, desc, body, ld=(), og_img="screen_room", robots="index,fol
 <style>{CSS}{FX_CSS if 'class="hero fx' in body else ""}{GENRE_CSS if 'class="ggrid"' in body else ""}{BAND_CSS if 'class="card ctaband"' in body else ""}{SEL_CSS if ('class="psel"' in body or 'class="brief"' in body) else ""}{WP_CSS}{TGL_CSS if 'class="tglw"' in body else ""}{BLOG_CSS if 'class="blog-' in body else ""}</style>
 {lds}
 </head>
-<body{' data-wp-noauto' if path in WP_NOAUTO else ''}>
+<body{'' if path == '/' else ' data-wp-noauto'}>
 <header class="hd"><div class="wrap"><a class="logo" href="/">{esc(B)}<span>.</span></a>
 <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
 <nav class="nav" aria-label="Navigation principale">{nav}<a class="btn btn-p cta-x" href="{WA_TRIAL}" target="_blank" rel="noopener">Essai gratuit 24 h</a></nav></div></header>
