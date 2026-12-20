@@ -1,73 +1,84 @@
 ---
-title: IPTV Smarters Pro sur TV et mobile, de l’installation au premier direct
+title: IPTV Smarters Pro : fonctionnalités, utilisation et solutions aux problèmes fréquents
 slug: iptv-smarters-pro
-description: Installez IPTV Smarters Pro sur TV ou mobile, choisissez entre Xtream Codes et M3U et corrigez une erreur de connexion ou un guide TV vide.
+description: Organisez vos favoris dans IPTV Smarters Pro, réglez le contrôle parental et découvrez quoi faire si le guide TV reste vide ou si l’image se fige.
 keyword: iptv smarters pro
-secondary_keywords: [connexion Xtream Codes, importer une playlist M3U]
+secondary_keywords: [favoris IPTV Smarters Pro, guide TV vide]
 category: Guides
 date: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-20
 image: /assets/blog/iptv-smarters-pro.webp
 image_alt: Guide IPTV Smarters Pro avec un téléviseur affichant un lac de montagne et une télécommande sur la table du salon
-excerpt: Un lien unique ou trois identifiants à saisir ? Repérez le bon menu, lancez une première chaîne et sachez quoi vérifier si la connexion échoue.
+excerpt: Le programme d’hier apparaît dans le guide, mais impossible de le revoir ? Découvrez comment fonctionnent le replay, les favoris et les réglages de lecture.
 draft: false
 ---
 
-Vous ouvrez **IPTV Smarters Pro** et l’écran vous demande d’ajouter un utilisateur. Quel nom faut-il saisir ? Si le champ indique « Any Name », vous pouvez écrire « Salon ». En revanche, le champ « Username » attend l’identifiant exact fourni par votre service. Confondre les deux suffit à bloquer la connexion.
+Vous retrouvez le film d’hier soir dans le guide TV. Son titre et son horaire s’affichent, mais rien ne se lance quand vous le sélectionnez. Faut-il passer à la version Premium pour le revoir ?
 
-Avant de sortir la télécommande, retrouvez le message qui contient vos accès. **Une adresse de serveur, un identifiant et un mot de passe** correspondent à une connexion Xtream Codes. **Un lien de playlist** se charge dans le menu M3U. Si vous avez reçu les deux formats, choisissez-en un seul pour éviter de créer deux fois le même profil.
+Dans **IPTV Smarters Pro**, le guide peut afficher un programme passé même si la chaîne ne propose aucun replay. Avant de payer pour une option, vérifiez si votre source vidéo donne accès à l’émission en différé.
 
-## Où télécharger IPTV Smarters Pro sur votre appareil ?
+## À quoi sert IPTV Smarters Pro au quotidien ?
 
-Le lecteur sert à ouvrir vos propres sources vidéo. Même si le téléchargement est gratuit, il ne donne accès à aucune chaîne à lui seul. Vérifiez les éventuels achats intégrés sur la fiche de l’application et utilisez uniquement des contenus auxquels vous avez légalement accès.
+Le lecteur rassemble les contenus auxquels vous avez déjà accès. Pour regarder une émission en cours, ouvrez **Live TV**. Pour retrouver un film à la demande, cherchez son titre dans **Movies**. Pour reprendre un épisode, passez par **Series** et choisissez la saison. Les rubriques disponibles dépendent de votre source et de la version du lecteur.
 
-- **Android et Android TV** — Ouvrez la [page de téléchargement](https://getiptvsmarters.com/download) et repérez la rubrique correspondant à votre appareil. Si vous installez un fichier APK, vérifiez sa provenance avant de l’ouvrir. Retirez ensuite l’autorisation d’installation accordée au navigateur ou au gestionnaire de fichiers.
-- **iPhone, iPad et Apple TV** — La rubrique iOS renvoie vers Smarters Player Lite dans l’App Store. Suivez ce lien pour éviter les applications au nom presque identique.
-- **Téléviseurs Samsung et LG** — Recherchez le lecteur dans la boutique du téléviseur. La disponibilité dépend du modèle et du pays. Les systèmes Tizen et webOS ne lisent pas les fichiers APK Android. Si le lecteur est absent, vérifiez les [solutions adaptées à votre appareil](/appareils/) avant de télécharger un fichier sur une clé USB.
+Si vous n’avez pas encore accès à ces menus, consultez le [guide d’installation pour votre appareil](/installation/). Les conseils qui suivent supposent que vous pouvez déjà ouvrir votre profil.
 
-Une box branchée en HDMI possède sa propre boutique. Si vous utilisez une box Android sur un téléviseur Samsung, sélectionnez d’abord la bonne entrée HDMI, puis poursuivez avec la télécommande de la box.
+## Version gratuite ou Premium, que gagne-t-on vraiment ?
 
-## Comment ajouter une playlist au premier démarrage ?
+Le téléchargement peut être gratuit et certaines fonctions payantes. Par exemple, sur iPhone et iPad, la fiche de Smarters Player Lite indique des achats intégrés. Les options proposées sur votre téléviseur peuvent être différentes.
 
-Ouvrez le menu d’ajout d’utilisateur ou de playlist. Les libellés varient selon la version. Pour reconnaître le bon formulaire, regardez surtout les champs demandés.
+Pour décider si un achat vous sera utile, repérez d’abord ce qui vous manque.
 
-### Avec un serveur et deux identifiants
+- **Une commande affiche un cadenas ou une offre Premium.** Ouvrez le détail de l’offre et vérifiez que la fonction souhaitée figure bien parmi les options incluses sur cet appareil.
+- **Une chaîne manque dans la liste.** Vérifiez le profil actif et les catégories masquées. Si elle reste introuvable, consultez le catalogue de votre service.
+- **Un film ne propose pas la langue souhaitée.** Regardez les pistes disponibles pendant la lecture. Un achat dans le lecteur ne crée pas une piste audio absente de la vidéo.
 
-1. Choisissez **Xtream Codes API** ou l’option de connexion Xtream.
-2. Donnez un nom au profil, par exemple « Salon ».
-3. Recopiez le nom d’utilisateur et le mot de passe en respectant les majuscules.
-4. Dans le champ du serveur, saisissez l’adresse fournie avec son protocole et son port éventuel. Dans l’exemple fictif https://tv.example.org:8443, les deux-points et les quatre derniers chiffres font partie de l’adresse.
-5. Validez l’ajout et attendez la fin du chargement avant d’ouvrir la télévision en direct.
+## Retrouver ses chaînes sans parcourir tout le catalogue
 
-### Avec un lien ou un fichier M3U
+### Construire une liste de favoris utile
 
-Pour **importer une playlist M3U**, choisissez l’option de chargement d’une liste ou d’une URL. Nommez la liste, sélectionnez URL et collez le lien complet. Si votre service vous a transmis un fichier et que le lecteur propose une option locale, sélectionnez ce fichier dans vos téléchargements.
+Commencez par les chaînes que vous regardez chaque semaine. Si la recherche affiche plusieurs versions d’une même chaîne, ouvrez chacune quelques instants. Vérifiez la langue, l’édition régionale et la stabilité de l’image avant de choisir celle à conserver.
 
-Un lien qui contient un point d’interrogation suivi de plusieurs paramètres doit rester entier. En le coupant au premier signe « & », vous risquez de perdre une partie de vos accès. Gardez ce lien privé, car il peut contenir votre mot de passe.
+1. Dans la liste du direct, sélectionnez la chaîne retenue.
+2. Ouvrez son menu d’options. Selon la version, utilisez un appui long sur OK ou touchez l’icône en forme d’étoile ou de cœur.
+3. Choisissez **Ajouter aux favoris**, puis ouvrez la rubrique **Favoris** pour vérifier le résultat.
 
-### Vérifier le profil sur le téléviseur
+Si un favori cesse de fonctionner, recherchez la chaîne dans le catalogue complet. Lorsque la nouvelle entrée fonctionne, ajoutez-la avant de retirer l’ancienne. Vous éviterez ainsi de refaire toute votre liste.
 
-Sur l’écran de sélection, utilisez les flèches pour mettre votre profil en surbrillance, puis validez avec OK. [Voir une illustration de la sélection à la télécommande](/assets/blog/iptv-smarters-pro-profil.webp).
+### Limiter l’accès avec le contrôle parental
 
-Ouvrez **Live TV**, choisissez une catégorie et lancez une chaîne. Passez ensuite à une deuxième chaîne. Si les deux démarrent, vous avez vérifié la connexion et la lecture. Vous pouvez maintenant ajouter vos chaînes habituelles aux favoris avant de régler le guide des programmes.
+Dans les paramètres, ouvrez **Contrôle parental** si cette option est disponible. Choisissez un code PIN distinct de celui qui déverrouille le téléviseur, puis sélectionnez les catégories à protéger.
 
-## Que faire si la connexion ou la lecture échoue ?
+Quittez la rubrique et essayez d’ouvrir une chaîne verrouillée. Refaites le test depuis la recherche et les favoris. Si l’un de ces chemins permet encore la lecture sans code, vérifiez les restrictions de l’appareil avant de laisser la télécommande à un enfant.
 
-### Le message « Invalid Details » apparaît
+## Comprendre le guide TV et le replay
 
-Reprenez le message d’origine et comparez chaque champ. Sur un clavier de télévision, surveillez particulièrement le zéro et la lettre O, les espaces ajoutés en fin de saisie et le point après l’adresse si vous l’avez copiée depuis une phrase.
+Le guide électronique des programmes, ou **EPG**, fournit les titres, les horaires et parfois un résumé. Le replay, aussi appelé **Catch Up**, donne accès à la vidéo après sa diffusion. Ces deux fonctions peuvent être disponibles séparément.
 
-Si le profil fonctionne déjà sur votre téléphone, conservez-le. Fermez la lecture sur le téléphone, connectez les deux appareils au même Wi-Fi et réessayez sur la TV. Si seule la TV échoue, vérifiez d’abord l’adresse enregistrée et la version du lecteur. Si les deux échouent, demandez au service de confirmer que le compte est actif et que le serveur n’a pas changé.
+Pour retrouver une émission, ouvrez la grille de la chaîne et revenez à la date de diffusion. Cherchez une commande de lecture sur le créneau concerné. Si elle manque, comparez avec une émission plus récente sur la même chaîne. Quand seule la plus récente démarre, vérifiez la durée de disponibilité du replay auprès de votre service.
 
-### Les chaînes fonctionnent mais le guide TV reste vide
+### Le guide TV reste vide
 
-Le guide électronique des programmes, ou **EPG**, peut se charger séparément des vidéos. Ouvrez les réglages du guide et lancez une actualisation. Si votre service vous a fourni un lien XMLTV, renseignez-le dans le champ EPG prévu par votre version. Conservez le lien M3U dans le champ de la playlist.
+Comparez deux chaînes de catégories différentes. Si une seule ligne est vide, relevez le nom exact de la chaîne et son édition régionale. Les données du guide peuvent manquer pour cette version précise.
 
-Si les émissions apparaissent avec une heure de décalage, vérifiez le fuseau horaire de l’appareil et activez le réglage automatique de l’heure. Contrôlez ensuite une émission en cours avant de modifier un éventuel décalage manuel dans le lecteur.
+Si toute la grille est vide alors que le direct fonctionne, ouvrez les réglages EPG et lancez une actualisation si votre version le permet. Attendez la fin du chargement. Si les titres restent absents, demandez à votre service si les données du guide sont disponibles pour votre profil.
 
-### L’image se fige après quelques secondes
+### Tous les programmes ont une heure de décalage
 
-Essayez une autre chaîne, puis une autre application vidéo sur le même appareil. Si toutes les applications s’interrompent, faites un essai en Ethernet ou rapprochez la box du routeur. Si une seule chaîne se fige, relevez son nom et l’heure de la coupure pour que le service puisse vérifier le flux concerné.
+Comparez l’heure annoncée pour le prochain journal avec celle du diffuseur. Vérifiez ensuite l’heure automatique et le fuseau horaire du téléviseur ou de la box. Si vous aviez déjà appliqué une correction manuelle dans le lecteur, remettez-la à zéro avant de vérifier la grille. Deux corrections peuvent se cumuler.
 
-Avant de réinstaller l’application, assurez-vous de pouvoir retrouver vos accès. Pour demander de l’aide, indiquez le modèle de votre appareil, la version du lecteur et le message exact affiché. Masquez les identifiants et l’adresse de la playlist sur toute capture d’écran.
+## Comment résoudre les problèmes de lecture fréquents ?
 
+### L’image se fige pendant le direct
+
+Passez sur une autre chaîne au moment de la coupure. Si elle fonctionne, revenez à la première et essayez une autre qualité lorsqu’elle est proposée. Notez l’heure et la version touchée pour pouvoir signaler le problème précisément.
+
+Si plusieurs chaînes se figent, lancez une vidéo dans une autre application sur le même appareil. Des interruptions dans les deux applications justifient un essai en Ethernet ou à proximité du routeur avant de modifier les réglages du lecteur.
+
+### Le son est en anglais malgré les menus en français
+
+Pendant la lecture, ouvrez les options **Audio** et **Sous-titres**. La langue des menus, celle des dialogues et celle des sous-titres se règlent séparément. Pour regarder un film en version originale sous-titrée, conservez la piste d’origine et choisissez le français dans la liste des sous-titres.
+
+### Le message « Invalid Details » apparaît sur un profil qui fonctionnait
+
+Vérifiez que vous avez sélectionné le bon profil et que votre accès est toujours actif. Si ce profil fonctionne sur un autre appareil, conservez-le pendant le diagnostic. Notez le modèle de l’appareil en échec, la version de l’application et le message affiché. Avant d’envoyer une capture au support, masquez toute information de connexion.
