@@ -8,6 +8,7 @@ Ta seule mission dans ce repo : **publier des articles de blog**. Tout le reste 
 ## 1. Ce que tu as le droit de modifier
 
 - `content/blog/<slug>.md` : un nouvel article (ou la correction d'un article existant si on te le demande).
+- `content/blog/planning.csv` : uniquement la colonne `statut` de la ligne que tu viens de publier.
 - `assets/blog/<slug>.webp` (ou `.jpg` / `.png`) : l'image de cet article.
 - Les fichiers générés par `python3 tools/build.py` (`blog/`, `sitemap.xml`, et les pages réécrites à l'identique). Tu ne les édites jamais à la main.
 
@@ -84,3 +85,16 @@ Pas d'avis clients, pas de prix, pas de nombres de chaînes ou de films, pas d'h
 ## 8. Si un contrôle échoue
 
 Arrête-toi, ne commit pas, ne push pas, et explique à Walid ce qui bloque (le message exact du build ou le contrôle manuel en échec).
+
+## 9. « Article du jour » (planning)
+
+Quand Walid écrit « article du jour » (ou te demande l'article suivant) :
+1. Ouvre `content/blog/planning.csv` (séparateur `;`). Prends la **première ligne dont le statut est `à faire`**.
+2. Utilise **exactement** son `keyword` et ses 2 `secondary_keywords`, sa `category`, et son `angle`. Ne change pas de sujet.
+3. Dans le texte, mets **au moins un lien** vers `page_a_soutenir` avec le texte `ancre_du_lien` (c'est la page que l'article doit faire monter dans Google). Ajoute 1 ou 2 autres liens internes utiles, pas plus.
+4. Publie en suivant les sections 2 à 8 (article + image + build + contrôles). **Push directement sur `main`**, jamais de nouvelle branche ni de pull request.
+5. Dans **le même commit**, remplace le statut de la ligne par `publié AAAA-MM-JJ https://iptvfranceone.com/blog/<slug>/`.
+6. Attends ~90 s, vérifie que l'URL répond 200 et que l'article est dans `https://iptvfranceone.com/sitemap.xml`.
+7. Ta réponse finale à Walid : **le lien de l'article**, rien d'autre d'important à lire. Il demandera l'indexation dans Search Console.
+
+Un seul article par demande. Si toutes les lignes sont publiées, dis-le à Walid au lieu d'inventer un sujet. Si un contrôle échoue, arrête-toi (section 8) et laisse le statut à `à faire`.
